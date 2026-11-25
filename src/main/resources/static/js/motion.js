@@ -208,7 +208,13 @@
     eye.textContent = p.type === 'password' ? 'visibility' : 'visibility_off';
   });
 
-  /* 14. magnetic primary buttons */
+  /* 14. text boxes grow with their text */
+  $$('textarea.in').forEach(t => {
+    const fit = () => { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; };
+    fit(); t.addEventListener('input', fit);
+  });
+
+  /* 15. magnetic primary buttons */
   $$('.magnet').forEach(b => {
     if (reduce) return;
     b.addEventListener('pointermove', e => {
