@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Medicine Round')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('medicines')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="head">
+                <div><h1>Medicine Round</h1><p class="sub" th:text="${shift.label} + ' shift · due window is 30 minutes before and after each time'">Morning shift</p></div>
+                <div class="card pad" style="width:380px;padding:14px 18px" data-rise>
+                    <div class="row between small" style="margin-bottom:8px"><b style="color:#0F172A" th:text="${given} + ' of ' + ${total} + ' doses done this shift'">12 of 19</b>
+                        <b style="color:#0F766E" th:text="${percent} + '%'">63%</b></div>
+                    <div class="progress"><i th:style="'width:' + ${percent} + '%'"></i></div>
+                </div>
+            </div>
+
+            <div class="grid g3 mb">
+                <div class="card stat t-amber" data-rise><span class="ico"><span class="ms">alarm</span></span>
+                    <div><div class="n" th:attr="data-count=${overdue.size()}" th:text="${overdue.size()}">2</div><div class="l">Overdue</div></div></div>
+                <div class="card stat t-teal" data-rise><span class="ico"><span class="ms">medication</span></span>
+                    <div><div class="n" th:attr="data-count=${dueNow.size()}" th:text="${dueNow.size()}">3</div><div class="l">Due now</div></div></div>
+                <div class="card stat t-sky" data-rise><span class="ico"><span class="ms">update</span></span>
+                    <div><div class="n" th:attr="data-count=${nextHour.size()}" th:text="${nextHour.size()}">2</div><div class="l">Coming up</div></div></div>
+            </div>
+
+            <div class="group-title" style="color:#B45309"><span class="ms">alarm</span>Overdue</div>
+            <div th:replace="~{fragments/doses :: table(${overdue}, true)}"></div>
+            <div class="group-title" style="color:#0F766E"><span class="ms">medication</span>Due now</div>
+            <div th:replace="~{fragments/doses :: table(${dueNow}, false)}"></div>
+            <div class="group-title" style="color:#0369A1"><span class="ms">update</span>Coming up (next 90 min)</div>
+            <div th:replace="~{fragments/doses :: table(${nextHour}, false)}"></div>
+        </main>
+    </div>
+</div>
+
+<div class="modal-back" id="skipModal">
+    <div class="card modal">
+        <div class="row between"><h2>Skip dose</h2><button type="button" class="ms" data-close>close</button></div>
+        <p class="sub" id="skipWhat" style="margin:4px 0 16px">Medicine</p>
+        <form id="skipForm" method="post" th:action="@{/medicines/0/skip}">
+            <label>Reason (required)</label>
+            <label class="opt" th:each="r, st : ${reasons}"><input type="radio" name="reason" th:value="${r}" th:checked="${st.first}"> <span th:text="${r}">Patient refused</span></label>
+            <label class="mt">Note (optional)</label>
+            <textarea class="in" name="note" rows="2" placeholder="For example: patient asleep, fever settled"></textarea>
+            <div class="row mt"><button type="button" class="btn b-out" data-close style="flex:1">Cancel</button>
+                <button class="btn b-coral" style="flex:1">Save</button></div>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

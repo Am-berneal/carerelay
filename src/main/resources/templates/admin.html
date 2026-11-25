@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('admin')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="head"><div><h1>Admin</h1><p class="sub">Staff, beds and the audit log of Ward 3B</p></div></div>
+            <div class="tabs">
+                <a th:href="@{/admin(tab='staff')}" th:classappend="${tab == 'staff'} ? 'on'">Staff</a>
+                <a th:href="@{/admin(tab='beds')}" th:classappend="${tab == 'beds'} ? 'on'">Wards and beds</a>
+                <a th:href="@{/admin(tab='audit')}" th:classappend="${tab == 'audit'} ? 'on'">Audit log</a>
+            </div>
+
+            <div class="card" data-rise th:if="${tab == 'staff'}">
+                <table class="t">
+                    <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Status</th></tr></thead>
+                    <tbody><tr th:each="u : ${staff}">
+                        <td><div class="row"><span class="av" style="width:34px;height:34px;font-size:12px" th:text="${u.initials}">AV</span><b th:text="${u.fullName}">Name</b></div></td>
+                        <td><span class="pill" th:classappend="${u.role.name() == 'NURSE'} ? 'p-teal' : (${u.role.name() == 'DOCTOR'} ? 'p-violet' : (${u.role.name() == 'ADMIN'} ? 'p-sky' : 'p-coral'))" th:text="${u.role.label}">Nurse</span></td>
+                        <td th:text="${u.email}">email</td><td th:text="${u.phone}">phone</td>
+                        <td><span class="pill" th:classappend="${u.active} ? 'p-green' : 'p-grey'" th:text="${u.active} ? 'Active' : 'Inactive'">Active</span></td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <div class="card" data-rise th:if="${tab == 'beds'}">
+                <table class="t">
+                    <thead><tr><th>Bed</th><th>Status</th><th>Patient</th><th>Nurse</th></tr></thead>
+                    <tbody><tr th:each="b : ${beds}">
+                        <td><b th:text="'Bed ' + ${b.bedNo()}">Bed 1</b></td>
+                        <td><span class="pill" th:classappend="${b.isEmpty()} ? 'p-grey' : 'p-teal'" th:text="${b.isEmpty()} ? 'Available' : 'Occupied'">Occupied</span></td>
+                        <td th:text="${b.isEmpty()} ? '-' : ${b.patient().name}">Name</td>
+                        <td th:text="${b.isEmpty() or b.patient().assignedNurse == null} ? '-' : ${b.patient().assignedNurse.fullName}">Nurse</td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <div class="card" data-rise th:if="${tab == 'audit'}">
+                <table class="t">
+                    <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+                    <tbody><tr th:each="a : ${audit}">
+                        <td th:text="${#temporals.format(a.createdAt, 'dd MMM HH:mm:ss')}">time</td>
+                        <td th:text="${a.userName}">user</td>
+                        <td><span class="pill p-grey" th:text="${a.action}">ACTION</span></td>
+                        <td th:text="${a.record}">record</td><td class="muted" th:text="${a.details}">details</td>
+                    </tr></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

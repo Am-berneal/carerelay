@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="table(rows, overdue)" class="card" data-rise>
+    <table class="t">
+        <thead><tr><th>Bed</th><th>Patient</th><th>Medicine</th><th>Dose</th><th>Route</th><th>Time</th><th style="width:190px"></th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${rows}" class="dose-row" th:classappend="${overdue} ? 'overdue-row'">
+            <td><b th:text="${r.dose().patient.bedNo}">2</b></td>
+            <td><a th:href="@{/patients/{id}(id=${r.dose().patient.id})}" style="font-weight:600;color:#0F172A" th:text="${r.dose().patient.name}">Harpreet Singh</a>
+                <div class="small" th:if="${r.dose().patient.hasAllergy()}" style="color:#B91C1C" th:text="'Allergy: ' + ${r.dose().patient.allergies}">Allergy</div></td>
+            <td><b th:text="${r.dose().drug}">Paracetamol</b></td>
+            <td th:text="${r.dose().strength}">500 mg</td>
+            <td><span class="pill" th:classappend="${r.dose().route == 'IV' or r.dose().route == 'Injection'} ? 'p-violet' : 'p-sky'" th:text="${r.dose().route}">Oral</span></td>
+            <td style="white-space:nowrap"><b th:text="${#temporals.format(r.dose().scheduledAt, 'HH:mm')}">10:00</b>
+                <div th:if="${r.minutesLate() > 0}"><span class="pill p-amber" style="margin-top:4px" th:text="${r.lateText}">20 min late</span></div></td>
+            <td style="white-space:nowrap">
+                <form th:if="${r.window().name() != 'UPCOMING'}" class="give-form" style="display:inline" method="post" th:action="@{/medicines/{id}/give(id=${r.dose().id})}">
+                    <button class="btn sm b-teal"><span class="ms" style="font-size:16px">check</span>Given</button></form>
+                <span th:if="${r.window().name() == 'UPCOMING'}" class="pill p-grey">Not yet due</span>
+                <button type="button" class="btn sm b-out" th:attr="data-skip=@{/medicines/{id}/skip(id=${r.dose().id})},data-what=${r.dose().drug} + ' ' + ${r.dose().strength} + ' · Bed ' + ${r.dose().patient.bedNo}">Skip</button>
+            </td>
+        </tr>
+        <tr th:if="${rows.isEmpty()}"><td colspan="7" class="muted" style="text-align:center;padding:22px"><span class="ms" style="color:#16A34A;vertical-align:-5px">task_alt</span> Nothing here right now.</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

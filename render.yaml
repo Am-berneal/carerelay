@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: carerelay
+    runtime: docker
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: THYMELEAF_CACHE
+        value: "true"

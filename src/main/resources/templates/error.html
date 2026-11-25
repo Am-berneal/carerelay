@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Page unavailable')}"></head>
+<body>
+<div class="err-wrap">
+    <div class="card pad" style="max-width:520px;padding:40px" data-rise>
+        <img th:src="@{/images/logo-mark.png}" alt="" style="width:90px">
+        <div class="err-code" th:text="${status != null} ? ${status} : 'Oops'">404</div>
+        <h1 style="font-size:22px;margin-top:6px" th:text="${status == 403} ? 'This area is for other staff' : (${status == 404} ? 'This page does not exist' : 'Let\'s try that again')">Title</h1>
+        <p class="sub mt" th:text="${status == 403} ? 'Your role cannot open this page. Please go back to the ward board.' : (${message != null and !#strings.isEmpty(message) and status == 404} ? ${message} : 'Something did not load. Go back to the ward board and try again.')">Message</p>
+        <a class="btn b-teal lg mt2" th:href="@{/}"><span class="ms">grid_view</span>Back to the ward board</a>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

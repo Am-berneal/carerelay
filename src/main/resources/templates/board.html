@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Ward Board')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('board')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="head">
+                <div><h1>Ward Board</h1>
+                    <p class="sub" th:text="${#temporals.format(now, 'EEEE, d MMMM yyyy')} + ' · ' + ${occupied} + ' of ' + ${totalBeds} + ' beds occupied'">Wednesday</p></div>
+                <a class="btn b-teal magnet" th:href="@{/medicines}"><span class="ms">medication</span>Start medicine round</a>
+            </div>
+
+            <div class="grid g4 mb">
+                <div class="card stat t-teal" data-rise><span class="ico"><span class="ms">bed</span></span>
+                    <div><div class="n" th:attr="data-count=${occupied}" th:text="${occupied}">11</div><div class="l" th:text="'Patients (' + ${totalBeds} + ' beds)'">Patients</div></div></div>
+                <div class="card stat t-red" data-rise><span class="ico"><span class="ms">emergency</span></span>
+                    <div><div class="n" th:attr="data-count=${critical}" th:text="${critical}">2</div><div class="l">Critical (NEWS2 7+)</div></div></div>
+                <div class="card stat t-amber" data-rise><span class="ico"><span class="ms">pill</span></span>
+                    <div><div class="n" th:attr="data-count=${dueCount}" th:text="${dueCount}">7</div><div class="l">Doses due or overdue</div></div></div>
+                <div class="card stat t-violet" data-rise><span class="ico"><span class="ms">sync_alt</span></span>
+                    <div><div class="n" th:text="${minutesLeft / 60} + 'h ' + ${minutesLeft % 60} + 'm'">1h 50m</div><div class="l">Left in this shift</div></div></div>
+            </div>
+
+            <div class="row between mb">
+                <div class="chips">
+                    <button class="chip on" data-filter="all">All <b th:text="${occupied}">11</b></button>
+                    <button class="chip" data-filter="mine">My patients <b th:text="${mine}">6</b></button>
+                    <button class="chip" data-filter="red"><span class="ms" style="font-size:16px;color:#DC2626">circle</span>Critical <b th:text="${critical}">2</b></button>
+                    <button class="chip" data-filter="amber"><span class="ms" style="font-size:16px;color:#D97706">circle</span>Watch <b th:text="${watch}">4</b></button>
+                    <button class="chip" data-filter="green"><span class="ms" style="font-size:16px;color:#16A34A">circle</span>Stable <b th:text="${stable}">5</b></button>
+                </div>
+                <span class="small muted">Click a bed to open the chart · press <b>/</b> to search</span>
+            </div>
+
+            <div class="beds">
+                <th:block th:each="b : ${beds}">
+                    <div th:if="${b.isEmpty()}" class="bed empty" data-rise data-level="empty">
+                        <div><span class="ms">add_circle</span><b th:text="'Bed ' + ${b.bedNo()}">Bed 6</b><br><span class="small">Available for admission</span></div>
+                    </div>
+                    <a th:unless="${b.isEmpty()}" th:href="@{/patients/{id}(id=${b.patient().id})}" class="card bed tilt" data-rise
+                       th:classappend="'lvl-' + ${b.level}"
+                       th:attr="data-level=${b.level},data-mine=${b.mine()},data-search=${#strings.toLowerCase(b.patient().name + ' ' + b.patient().uhid + ' ' + b.bedNo())}">
+                        <div class="row between">
+                            <span class="num" th:text="${b.bedNo()}">7</span>
+                            <span class="row" style="gap:6px"><span class="mine-tag" th:if="${b.mine()}">MINE</span>
+                            <span class="pill" th:classappend="'p-' + ${b.level}" th:text="${b.statusLabel}">Critical</span></span>
+                        </div>
+                        <svg th:if="${b.level == 'red'}" class="ecg" viewBox="0 0 110 28"><path d="M0 14 H30 L36 14 L41 3 L47 25 L52 6 L57 18 L61 14 H110"/></svg>
+                        <div class="name" th:text="${b.patient().name}" th:style="'view-transition-name: pt-' + ${b.patient().id}">Ramesh Kumar</div>
+                        <div class="meta" th:text="${b.patient().age} + ' ' + ${b.patient().gender} + ' · ' + ${b.patient().diagnosis}">64 M · Pneumonia</div>
+                        <div class="foot">
+                            <span><span class="ms" style="font-size:14px;vertical-align:-2px">schedule</span> <span th:text="'Vitals ' + ${b.vitalsAgo()}">Vitals 10 min ago</span></span>
+                            <span class="score" th:text="'NEWS2 ' + ${b.score()}">NEWS2 7</span>
+                        </div>
+                        <div th:if="${b.dosesDue() > 0}" class="small" style="margin-top:8px;color:#B45309;font-weight:600">
+                            <span class="ms" style="font-size:14px;vertical-align:-2px">medication</span>
+                            <span th:text="${b.dosesDue()} + (${b.dosesDue() == 1} ? ' dose due' : ' doses due')">1 dose due</span></div>
+                    </a>
+                </th:block>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

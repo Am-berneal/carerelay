@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Shift Handoff')}"></head>
+<body th:attr="data-relay=${relay}">
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('handoff')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="card mb" data-rise style="padding:14px 18px;background:linear-gradient(90deg,#FFF7ED,#fff);border-color:#FED7AA">
+                <div class="row between">
+                    <div class="row"><span class="ms" style="color:#EA580C">timer</span>
+                        <b style="color:#9A3412" th:text="${shift.label} + ' shift ends at ' + ${#temporals.format(shiftEnd, 'HH:mm')} + '.'">Morning shift ends</b>
+                        <span th:text="'Hand over your ' + ${list.size()} + ' patients before then.'">Hand over</span></div>
+                    <div class="row"><span class="small muted">Time left</span>
+                        <b class="countdown" id="countdown" style="color:#C2410C;font-size:16px" th:attr="data-end=${shiftEnd},data-now=${now}">1h 20m</b></div>
+                </div>
+            </div>
+
+            <div th:if="${list.isEmpty()}" class="card pad" style="text-align:center;padding:50px">
+                <span class="ms" style="font-size:48px;color:#14B8A6">task_alt</span>
+                <h2 class="mt">No patients to hand over</h2><p class="sub">All your patients have been handed over and acknowledged.</p></div>
+
+            <div th:unless="${list.isEmpty()}" style="display:grid;grid-template-columns:270px 1fr 250px;gap:16px;align-items:start">
+                <div class="card ho-list" data-rise style="overflow:hidden">
+                    <div class="pad" style="padding:14px;border-bottom:1px solid #E2E8F0">
+                        <b style="color:#0F172A" th:text="'My patients (' + ${ready} + ' of ' + ${list.size()} + ' sent)'">My patients</b>
+                        <div class="progress mt" style="height:8px;margin-top:8px"><i th:style="'width:' + ${list.size() == 0 ? 0 : ready * 100 / list.size()} + '%'"></i></div>
+                    </div>
+                    <a th:each="h : ${list}" th:href="@{/handoff(p=${h.id})}" th:classappend="${selected != null and h.id == selected.id} ? 'on'">
+                        <span class="av" style="width:34px;height:34px;font-size:12px" th:classappend="${h.critical} ? 'coral'" th:text="${h.patient.bedNo}">7</span>
+                        <div style="flex:1"><b style="color:#0F172A" th:text="${h.patient.name}">Ramesh Kumar</b>
+                            <div class="small muted" th:text="${h.patient.diagnosis}">Pneumonia</div></div>
+                        <span class="pill" th:classappend="${h.status.name() == 'DRAFT'} ? 'p-grey' : (${h.status.name() == 'QUERIED'} ? 'p-amber' : (${h.status.name() == 'ACKNOWLEDGED'} ? 'p-green' : 'p-teal'))"
+                              th:text="${h.status.name() == 'DRAFT'} ? 'Draft' : (${h.status.name() == 'QUERIED'} ? 'Question' : (${h.status.name() == 'ACKNOWLEDGED'} ? 'Accepted' : 'Sent'))">Draft</span>
+                    </a>
+                </div>
+
+                <div class="card pad" data-rise th:if="${selected != null}">
+                    <div class="row between mb">
+                        <div><h2 style="font-size:19px" th:text="${selected.patient.name} + ' · Bed ' + ${selected.patient.bedNo}">Ramesh Kumar · Bed 7</h2>
+                            <p class="small muted" th:text="${selected.editable} ? 'Filled in from this shift\'s records. Check and edit before sending.' : 'Sent to ' + ${selected.toNurse.fullName} + ' at ' + ${#temporals.format(selected.submittedAt, 'HH:mm')}">Filled in</p></div>
+                        <a class="btn sm b-out" th:href="@{/handoff/{id}/pdf(id=${selected.id})}" target="_blank"><span class="ms" style="font-size:16px">picture_as_pdf</span>PDF</a>
+                    </div>
+                    <div class="crit-note" th:if="${selected.critical}"><span class="ms">emergency</span><span th:text="${selected.criticalNote}">Critical</span></div>
+
+                    <div class="note mb" th:if="${selected.status.name() == 'QUERIED'}"><span class="ms">help</span>
+                        <div style="flex:1"><b th:text="${selected.toNurse.fullName} + ' asked:'">Priya asked:</b> <span th:text="${selected.question}">question</span>
+                            <form method="post" th:action="@{/handoff/{id}/answer(id=${selected.id})}" class="row mt">
+                                <input class="in" name="answer" placeholder="Type your answer" required><button class="btn b-coral">Answer</button></form></div></div>
+
+                    <form id="hoForm" method="post" th:action="@{/handoff/{id}/save(id=${selected.id})}" th:attr="data-me=${me.initials}">
+                        <fieldset th:disabled="${!selected.editable}" style="border:0">
+                            <div class="sbar" style="--i:0"><span class="letter S">S</span><div style="flex:1"><label>Situation</label>
+                                <textarea class="in" name="situation" rows="2" th:text="${selected.situation}"></textarea></div></div>
+                            <div class="sbar" style="--i:1"><span class="letter B" style="--i:1">B</span><div style="flex:1"><label>Background</label>
+                                <textarea class="in" name="background" rows="2" th:text="${selected.background}"></textarea></div></div>
+                            <div class="sbar" style="--i:2"><span class="letter A" style="--i:2">A</span><div style="flex:1"><label>Assessment</label>
+                                <textarea class="in" name="assessment" rows="3" th:text="${selected.assessment}"></textarea></div></div>
+                            <div class="sbar" style="--i:3"><span class="letter R" style="--i:3">R</span><div style="flex:1"><label>Recommendation</label>
+                                <textarea class="in" name="recommendation" rows="2" th:text="${selected.recommendation}"></textarea></div></div>
+                            <label>Pending tasks for the next shift (one per line)</label>
+                            <textarea class="in" name="pendingTasks" rows="3" th:text="${selected.pendingTasks}"></textarea>
+
+                            <div class="summary-box mt" th:if="${selected.summary != null}">
+                                <div class="row small" style="color:#6D28D9;font-weight:700"><span class="ms" style="font-size:16px">auto_awesome</span>
+                                    <span th:text="${selected.summarySource == 'Gemini'} ? 'AI summary (Gemini)' : 'Quick summary'">Summary</span></div>
+                                <p style="margin-top:6px;color:#0F172A" th:text="${selected.summary}">Summary text</p></div>
+
+                            <div class="row between mt2" style="padding-top:16px;border-top:1px solid #E2E8F0;flex-wrap:wrap;gap:12px">
+                                <div class="row">
+                                    <button class="btn b-out" name="action" value="save"><span class="ms" style="font-size:17px">save</span>Save draft</button>
+                                    <button class="btn b-out" name="action" value="summary" style="color:#6D28D9;border-color:#DDD6FE"><span class="ms" style="font-size:17px">auto_awesome</span>Summary</button>
+                                    <button class="btn b-ghost" name="action" value="rebuild" title="Fill in again from the latest records"><span class="ms" style="font-size:17px">refresh</span></button>
+                                </div>
+                                <div class="row">
+                                    <span class="small muted">Hand over to</span>
+                                    <select class="in" id="toNurse" name="toNurse" style="width:170px">
+                                        <option th:each="n : ${nextNurses}" th:value="${n.id}" th:text="${n.fullName}" th:selected="${n.fullName == 'Priya Sharma'}">Priya Sharma</option>
+                                    </select>
+                                    <button class="btn b-teal lg magnet" name="action" value="submit"><span class="ms">send</span>Submit handoff</button>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </form>
+                </div>
+
+                <div class="card pad" data-rise th:if="${selected != null}">
+                    <h2 class="row"><span class="ms" style="color:#F97316">checklist</span>Pending for next shift</h2>
+                    <div class="mt">
+                        <div th:each="t : ${selected.pendingList}" class="row small" style="align-items:flex-start;margin-bottom:10px">
+                            <span class="ms" style="font-size:18px;color:#0F766E">radio_button_unchecked</span><span th:text="${t}">Task</span></div>
+                        <p th:if="${selected.pendingList.isEmpty()}" class="muted small">No pending tasks.</p>
+                    </div>
+                    <div class="mt2 small muted" style="border-top:1px dashed #E2E8F0;padding-top:12px">
+                        <b style="color:#0F172A">How it works</b><br>
+                        Submit sends this patient to the next nurse. They must acknowledge within 30 minutes of their shift starting, or the head nurse is alerted.
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

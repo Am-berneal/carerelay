@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${patient.name})}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('patients')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="card pt-head mb" data-rise>
+                <div class="av lg" th:text="${patient.initials}">RK</div>
+                <div style="flex:1">
+                    <div class="row" style="gap:12px;flex-wrap:wrap">
+                        <h1 th:text="${patient.name}" th:style="'view-transition-name: pt-' + ${patient.id}">Ramesh Kumar</h1>
+                        <span class="muted" th:text="${patient.age} + ' ' + ${patient.gender} + ' · Bed ' + ${patient.bedNo} + ' · UHID ' + ${patient.uhid}">64 M</span>
+                    </div>
+                    <div class="row mt" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+                        <span class="pill p-grey" th:text="${patient.diagnosis}">Pneumonia</span>
+                        <span class="pill p-red allergy" th:if="${patient.hasAllergy()}"><span class="ms" style="font-size:15px">warning</span><span th:text="'Allergic: ' + ${patient.allergies}">Penicillin</span></span>
+                        <span class="pill p-sky" th:text="'Admitted ' + ${#temporals.format(patient.admittedOn, 'd MMM')}">Admitted</span>
+                        <span class="pill p-coral" th:if="${patient.notes != null}" th:text="${patient.notes}">X-ray awaited</span>
+                    </div>
+                </div>
+                <div class="small" style="text-align:right;line-height:1.8">
+                    <div>Nurse: <b style="color:#0F172A" th:text="${patient.assignedNurse != null} ? ${patient.assignedNurse.fullName} : '-'">Anjali</b></div>
+                    <div>Doctor: <b style="color:#0F172A" th:text="${patient.doctorName}">Dr. S. Mehta</b></div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start">
+                <div>
+                    <div class="grid" style="grid-template-columns:200px 1fr;gap:16px">
+                        <div class="card pad" data-rise style="text-align:center">
+                            <div class="small muted" style="font-weight:700;letter-spacing:.05em">NEWS2 NOW</div>
+                            <div class="gauge mt">
+                                <svg width="136" height="136" viewBox="0 0 136 136">
+                                    <circle class="track" cx="68" cy="68" r="52" fill="none" stroke-width="14"/>
+                                    <circle class="arc" cx="68" cy="68" r="52" fill="none" stroke-width="14" stroke-linecap="round"
+                                            th:attr="stroke=${gaugeColor},data-dash=${gaugeDash},data-full=${gaugeFull},stroke-dasharray=${gaugeDash} + ' ' + ${gaugeFull}"/>
+                                </svg>
+                                <div class="val"><div><b th:attr="data-count=${latest != null} ? ${latest.news2Score} : 0" th:text="${latest != null} ? ${latest.news2Score} : '-'">7</b>
+                                    <span class="small muted">of 20</span></div></div>
+                            </div>
+                            <div class="pill mt" th:if="${latest != null}"
+                                 th:classappend="${latest.risk.name() == 'HIGH'} ? 'p-red' : (${latest.risk.name() == 'LOW'} ? 'p-green' : 'p-amber')"
+                                 th:text="${latest.risk.name() == 'HIGH'} ? 'High risk' : (${latest.risk.name() == 'MEDIUM'} ? 'Medium risk' : (${latest.risk.name() == 'LOW_MEDIUM'} ? 'Low-medium risk' : 'Low risk'))">High</div>
+                        </div>
+                        <div class="card pad" data-rise>
+                            <div class="row between"><h2>NEWS2 trend</h2><span class="small muted" th:text="'Last ' + ${chartScores.size()} + ' readings'">4 readings</span></div>
+                            <svg th:attr="viewBox='0 0 ' + ${chartW} + ' ' + (${chartH} + 30)" style="width:100%;height:auto;margin-top:10px;overflow:visible">
+                                <defs>
+                                    <linearGradient id="lineGrad" x1="0" x2="1"><stop offset="0" stop-color="#0F766E"/><stop offset="1" stop-color="#F97316"/></linearGradient>
+                                    <linearGradient id="areaGrad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#14B8A6" stop-opacity=".25"/><stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></linearGradient>
+                                </defs>
+                                <line x1="0" th:attr="x2=${chartW},y1=${chartH - 5.0 / chartMax * chartH},y2=${chartH - 5.0 / chartMax * chartH}" stroke="#F59E0B" stroke-dasharray="5 5" stroke-width="1.5"/>
+                                <line x1="0" th:attr="x2=${chartW},y1=${chartH - 7.0 / chartMax * chartH},y2=${chartH - 7.0 / chartMax * chartH}" stroke="#DC2626" stroke-dasharray="5 5" stroke-width="1.5"/>
+                                <text x="4" th:attr="y=${chartH - 5.0 / chartMax * chartH - 5}" font-size="11" fill="#B45309">5 urgent</text>
+                                <text x="4" th:attr="y=${chartH - 7.0 / chartMax * chartH - 5}" font-size="11" fill="#B91C1C">7 emergency</text>
+                                <line x1="0" th:attr="x2=${chartW},y1=${chartH},y2=${chartH}" stroke="#E2E8F0"/>
+                                <polyline class="chart-line draw" th:attr="points=${chartPoints}"/>
+                                <th:block th:each="pt, st : ${chartPts}">
+                                    <circle class="pt" r="6" fill="#fff" stroke="#0F766E" stroke-width="3"
+                                            th:attr="cx=${pt.x()},cy=${pt.y()},style='animation-delay:' + ${st.index * 0.18 + 0.4} + 's'"/>
+                                    <text text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A"
+                                          th:attr="x=${pt.x()},y=${pt.y() - 12}" th:text="${pt.score()}">7</text>
+                                    <text text-anchor="middle" font-size="11" fill="#64748B"
+                                          th:attr="x=${pt.x()},y=${chartH + 22}" th:text="${pt.label()}">11:30</text>
+                                </th:block>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="card mt" data-rise>
+                        <div class="pad" style="padding-bottom:6px"><h2>Vitals history</h2></div>
+                        <table class="t">
+                            <thead><tr><th>Time</th><th>RR</th><th>SpO2</th><th>BP</th><th>Pulse</th><th>ACVPU</th><th>Temp</th><th>NEWS2</th><th>By</th></tr></thead>
+                            <tbody>
+                            <tr th:each="v : ${history}">
+                                <td th:text="${#temporals.format(v.recordedAt, 'dd MMM HH:mm')}">11:30</td>
+                                <td th:text="${v.respRate}">22</td>
+                                <td th:text="${v.spo2} + '% ' + (${v.onOxygen} ? 'O2' : 'air')">94</td>
+                                <td th:text="${v.systolicBp}">112</td>
+                                <td th:text="${v.pulse}">96</td>
+                                <td th:text="${v.consciousness}">A</td>
+                                <td th:text="${v.temperature}">38.2</td>
+                                <td><span class="pill" th:classappend="${v.risk.name() == 'HIGH'} ? 'p-red' : (${v.risk.name() == 'LOW'} ? 'p-green' : 'p-amber')" th:text="${v.news2Score}">7</span></td>
+                                <td class="small muted" th:text="${v.recordedBy != null} ? ${v.recordedBy.fullName} : '-'">Anjali</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid g2 mt">
+                        <div class="card" data-rise>
+                            <div class="pad" style="padding-bottom:6px"><h2>Medicines today</h2></div>
+                            <table class="t"><tbody>
+                            <tr th:each="d : ${doses}">
+                                <td th:text="${#temporals.format(d.scheduledAt, 'HH:mm')}">12:00</td>
+                                <td><b th:text="${d.drug}">Ceftriaxone</b> <span class="muted small" th:text="${d.strength} + ' ' + ${d.route}">1 g IV</span></td>
+                                <td><span class="pill" th:classappend="${d.status.name() == 'GIVEN'} ? 'p-green' : (${d.status.name() == 'DUE'} ? 'p-sky' : 'p-amber')" th:text="${d.status.name() == 'DUE'} ? 'To give' : ${#strings.capitalize(#strings.toLowerCase(d.status.name()))}">Given</span></td>
+                            </tr>
+                            <tr th:if="${doses.isEmpty()}"><td class="muted">No medicines today.</td></tr>
+                            </tbody></table>
+                        </div>
+                        <div class="card" data-rise>
+                            <div class="pad" style="padding-bottom:6px"><h2>Handoff history</h2></div>
+                            <div class="pad" style="padding-top:6px">
+                                <div th:each="h : ${handoffs}" class="mb">
+                                    <div class="small muted" th:text="${h.shift.label} + ' shift, ' + ${h.fromNurse.fullName} + ' to ' + ${h.toNurse.fullName}">Night shift</div>
+                                    <div th:text="${h.situation}">Situation</div>
+                                </div>
+                                <p th:if="${handoffs.isEmpty()}" class="muted">No earlier handoffs.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card pad drawer" data-rise>
+                    <div class="row between"><h2>Add vitals</h2><span class="pill p-teal"><span class="ms" style="font-size:14px">bolt</span>Score is automatic</span></div>
+                    <form th:action="@{/patients/{id}/vitals(id=${patient.id})}" th:object="${form}" method="post" class="mt" novalidate>
+                        <div class="field"><label>Respiration rate (per min)</label>
+                            <input class="in" th:field="*{respRate}" th:errorclass="err" inputmode="numeric" placeholder="e.g. 18">
+                            <div class="ferr" th:if="${#fields.hasErrors('respRate')}"><span class="ms">error</span><span th:errors="*{respRate}"></span></div></div>
+                        <div class="field"><label>SpO2 (%)</label>
+                            <input class="in" th:field="*{spo2}" th:errorclass="err" inputmode="numeric" placeholder="e.g. 96">
+                            <div class="ferr" th:if="${#fields.hasErrors('spo2')}"><span class="ms">error</span><span th:errors="*{spo2}"></span></div></div>
+                        <label class="row" style="cursor:pointer;margin-bottom:14px"><input type="checkbox" class="sr" th:field="*{onOxygen}"><span class="switch"></span> Patient is on oxygen (+2 points)</label>
+                        <div class="grid g2" style="gap:10px">
+                            <div class="field"><label>Systolic BP</label>
+                                <input class="in" th:field="*{systolicBp}" th:errorclass="err" inputmode="numeric" placeholder="mmHg">
+                                <div class="ferr" th:if="${#fields.hasErrors('systolicBp')}"><span class="ms">error</span><span th:errors="*{systolicBp}"></span></div></div>
+                            <div class="field"><label>Pulse</label>
+                                <input class="in" th:field="*{pulse}" th:errorclass="err" inputmode="numeric" placeholder="per min">
+                                <div class="ferr" th:if="${#fields.hasErrors('pulse')}"><span class="ms">error</span><span th:errors="*{pulse}"></span></div></div>
+                        </div>
+                        <div class="field"><label>Consciousness (ACVPU)</label>
+                            <select class="in" th:field="*{consciousness}" th:errorclass="err">
+                                <option value="A">A - Alert</option><option value="C">C - New confusion</option>
+                                <option value="V">V - Responds to voice</option><option value="P">P - Responds to pain</option><option value="U">U - Unresponsive</option>
+                            </select></div>
+                        <div class="field"><label>Temperature (°C)</label>
+                            <input class="in" th:field="*{temperature}" th:errorclass="err" inputmode="decimal" placeholder="e.g. 37.2">
+                            <div class="ferr" th:if="${#fields.hasErrors('temperature')}"><span class="ms">error</span><span th:errors="*{temperature}"></span></div></div>
+                        <div class="note mb" th:if="${errorCount != null}"><span class="ms">info</span>
+                            <div th:text="'Please correct the ' + ${errorCount} + (${errorCount == 1} ? ' highlighted field.' : ' highlighted fields.') + ' The score is calculated after that.'">Fix fields</div></div>
+                        <button class="btn b-teal lg magnet" style="width:100%"><span class="ms">monitor_heart</span>Save vitals</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

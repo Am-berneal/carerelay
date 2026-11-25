@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Patients')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('patients')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="head">
+                <div><h1>Patients</h1>
+                    <p class="sub" th:text="${q != null and !q.isBlank()} ? 'Results for &quot;' + ${q} + '&quot;: ' + ${beds.size()} : ${beds.size()} + ' patients admitted in Ward 3B'">11 patients</p></div>
+                <a th:if="${q != null and !q.isBlank()}" th:href="@{/patients}" class="btn b-out"><span class="ms">close</span>Clear search</a>
+            </div>
+            <div class="card" data-rise>
+                <table class="t">
+                    <thead><tr><th>Bed</th><th>Patient</th><th>UHID</th><th>Diagnosis</th><th>Allergies</th><th>Nurse</th><th>Last vitals</th><th>NEWS2</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${beds}">
+                        <td><span class="num" style="display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#F1F5F9;font-weight:800" th:text="${b.bedNo()}">7</span></td>
+                        <td><div class="row"><span class="av" style="width:34px;height:34px;font-size:12px" th:text="${b.patient().initials}">RK</span>
+                            <div><b style="color:#0F172A" th:text="${b.patient().name}">Ramesh Kumar</b><div class="small muted" th:text="${b.patient().age} + ' ' + ${b.patient().gender}">64 M</div></div></div></td>
+                        <td class="muted" th:text="${b.patient().uhid}">240317</td>
+                        <td th:text="${b.patient().diagnosis}">Pneumonia</td>
+                        <td><span th:if="${b.patient().hasAllergy()}" class="pill p-red" th:text="${b.patient().allergies}">Penicillin</span>
+                            <span th:unless="${b.patient().hasAllergy()}" class="muted">None</span></td>
+                        <td th:text="${b.patient().assignedNurse != null} ? ${b.patient().assignedNurse.fullName} : '-'">Anjali Verma</td>
+                        <td class="muted" th:text="${b.vitalsAgo()}">10 min ago</td>
+                        <td><span class="pill" th:classappend="'p-' + ${b.level}" th:text="${b.score()} + ' · ' + ${b.statusLabel}">7</span></td>
+                        <td><a class="btn sm b-out" th:href="@{/patients/{id}(id=${b.patient().id})}">Open chart</a></td>
+                    </tr>
+                    <tr th:if="${beds.isEmpty()}"><td colspan="9" style="text-align:center;padding:40px" class="muted">
+                        <span class="ms" style="font-size:36px;display:block">person_search</span>No patient matches this search. Try a name, bed number or UHID.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

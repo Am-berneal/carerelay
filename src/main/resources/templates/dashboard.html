@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Ward Dashboard')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('dashboard')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="head">
+                <div><h1>Ward Dashboard</h1><p class="sub">Head nurse view · last 7 days</p></div>
+                <div class="row"><a class="btn b-out" th:href="@{/patients}"><span class="ms" style="font-size:17px">groups</span>Patients</a>
+                    <button class="btn b-teal" onclick="window.print()"><span class="ms" style="font-size:17px">print</span>Print / PDF</button></div>
+            </div>
+            <div class="grid g4 mb">
+                <div class="card stat t-teal" data-rise><span class="ico"><span class="ms">verified</span></span>
+                    <div><div class="n" th:attr="data-count=${onTime},data-suffix='%'" th:text="${onTime} + '%'">94%</div><div class="l">Handoffs on time</div></div></div>
+                <div class="card stat t-amber" data-rise><span class="ico"><span class="ms">medication</span></span>
+                    <div><div class="n" th:attr="data-count=${missedToday}" th:text="${missedToday}">3</div><div class="l">Missed or skipped doses today</div></div></div>
+                <div class="card stat t-red" data-rise><span class="ico"><span class="ms">emergency</span></span>
+                    <div><div class="n" th:attr="data-count=${criticalWeek}" th:text="${criticalWeek}">11</div><div class="l">Critical alerts this week</div></div></div>
+                <div class="card stat t-violet" data-rise><span class="ico"><span class="ms">badge</span></span>
+                    <div><div class="n" th:attr="data-count=${onDuty}" th:text="${onDuty}">3</div><div class="l">Staff on duty</div></div></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 360px;gap:16px" class="mb">
+                <div class="card pad" data-rise>
+                    <div class="row between"><h2>Missed and skipped doses by shift</h2>
+                        <div class="legend small row"><span><i style="background:#0F766E"></i>Morning</span><span><i style="background:#5EEAD4"></i>Evening</span><span><i style="background:#F97316"></i>Night</span></div></div>
+                    <svg viewBox="0 0 580 230" style="width:100%;margin-top:12px">
+                        <th:block th:each="g : ${#numbers.sequence(0, 4)}">
+                            <line x1="30" x2="575" th:attr="y1=${190 - g * 45},y2=${190 - g * 45}" stroke="#EEF2F6"/>
+                            <text x="20" text-anchor="end" font-size="11" fill="#94A3B8" th:attr="y=${194 - g * 45}" th:text="${#numbers.formatDecimal(g * barMax / 4.0, 1, 0)}">0</text>
+                        </th:block>
+                        <th:block th:each="b, st : ${bars}">
+                            <rect class="bar" rx="3" width="16" fill="#0F766E" th:attr="x=${44 + st.index * 77},y=${190 - b.morning() * 180.0 / barMax},height=${b.morning() * 180.0 / barMax},style='animation-delay:' + ${st.index * 0.07} + 's'"/>
+                            <rect class="bar" rx="3" width="16" fill="#5EEAD4" th:attr="x=${62 + st.index * 77},y=${190 - b.evening() * 180.0 / barMax},height=${b.evening() * 180.0 / barMax},style='animation-delay:' + ${st.index * 0.07 + 0.05} + 's'"/>
+                            <rect class="bar" rx="3" width="16" fill="#F97316" th:attr="x=${80 + st.index * 77},y=${190 - b.night() * 180.0 / barMax},height=${b.night() * 180.0 / barMax},style='animation-delay:' + ${st.index * 0.07 + 0.1} + 's'"/>
+                            <text text-anchor="middle" font-size="12" fill="#64748B" th:attr="x=${70 + st.index * 77}" y="212" th:text="${b.day()}">Mon</text>
+                        </th:block>
+                    </svg>
+                </div>
+                <div class="card pad" data-rise>
+                    <h2>Patients by status</h2>
+                    <div class="row mt" style="gap:20px">
+                        <svg class="donut" width="150" height="150" viewBox="0 0 150 150" style="transform:rotate(-90deg)">
+                            <circle cx="75" cy="75" th:attr="r=${donutR}" fill="none" stroke="#F1F5F9" stroke-width="20"/>
+                            <circle th:each="s : ${split}" class="seg" cx="75" cy="75" fill="none" stroke-width="20"
+                                    th:attr="r=${donutR},stroke=${s.level() == 'green'} ? '#16A34A' : (${s.level() == 'amber'} ? '#D97706' : '#DC2626'),stroke-dasharray=${s.dash()} + ' 999',stroke-dashoffset=${-s.offset()}"/>
+                        </svg>
+                        <div>
+                            <div style="font-size:34px;font-weight:800;color:#0F172A" th:attr="data-count=${donutTotal}" th:text="${donutTotal}">11</div>
+                            <div class="small muted mb">patients</div>
+                            <div class="legend small" th:each="s : ${split}" style="margin-bottom:6px">
+                                <i th:style="'background:' + (${s.level() == 'green'} ? '#16A34A' : (${s.level() == 'amber'} ? '#D97706' : '#DC2626'))"></i>
+                                <span th:text="${s.label()} + ' ' + ${s.count()}">Stable 7</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-rise>
+                <div class="pad" style="padding-bottom:6px"><h2>Handoffs in the last 24 hours</h2></div>
+                <table class="t">
+                    <thead><tr><th>Bed</th><th>Patient</th><th>From nurse</th><th>To nurse</th><th>Shift</th><th>Submitted</th><th>Acknowledged</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="h : ${recent}">
+                        <td><b th:text="${h.patient.bedNo}">7</b></td>
+                        <td th:text="${h.patient.name}">Ramesh</td>
+                        <td th:text="${h.fromNurse.fullName}">Anjali</td>
+                        <td th:text="${h.toNurse != null} ? ${h.toNurse.fullName} : '-'">Priya</td>
+                        <td th:text="${h.shift.label}">Morning</td>
+                        <td th:text="${#temporals.format(h.submittedAt, 'HH:mm')}">13:52</td>
+                        <td th:text="${h.acknowledgedAt != null} ? ${#temporals.format(h.acknowledgedAt, 'HH:mm')} : 'Waiting'">14:11</td>
+                        <td><span class="pill" th:classappend="${handoffService.onTime(h)} ? 'p-green' : 'p-amber'" th:text="${handoffService.onTime(h)} ? 'On time' : 'Late'">On time</span></td>
+                        <td><a class="btn sm b-out" th:href="@{/handoff/{id}/pdf(id=${h.id})}" target="_blank">PDF</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>
