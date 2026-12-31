@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <p align="center">
   <img src="backend/src/main/resources/static/images/logo-full.png" alt="CareRelay logo" width="320">
 </p>
@@ -11,6 +13,8 @@
 </p>
 
 <p align="center">
+  <a href="#the-problem">The problem</a> ·
+  <a href="#the-idea">The idea</a> ·
   <a href="#what-it-does">What it does</a> ·
   <a href="#what-makes-it-different">Why CareRelay</a> ·
   <a href="#screens">Screens</a> ·
@@ -19,19 +23,25 @@
   <a href="#backend">Backend</a> ·
   <a href="#carechain-blockchain-for-the-handoff">CareChain</a> ·
   <a href="#results">Results</a> ·
-  <a href="#run-it-yourself">Run it</a> ·
-  <a href="#deploy-it">Deploy</a> ·
-  <a href="#research">Research</a>
+  <a href="#what-we-state-openly">What we state openly</a> ·
+  <a href="#run-it-yourself">Run it yourself</a> ·
+  <a href="#deploy-it">Deploy it</a> ·
+  <a href="#research">Research</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#repository">Repository</a> ·
+  <a href="#future-scope">Future scope</a> ·
+  <a href="#references">References</a> ·
+  <a href="#licence">Licence</a>
 </p>
 
 <p align="center">
   <img src="docs/screenshots/s03_ward_board.png" alt="CareRelay ward board: 12 beds coloured by NEWS2 risk, two critical beds in red" width="860">
 </p>
 
-Built for **UCS553 Enterprise Web Application** at Thapar Institute of Engineering and Technology, Patiala.
-Team: **Amberneal Singh** (1024030617) and **Ishaan Garg** (1024030604), subgroup 3C44. Guide: **Vikramjit Singh Bhathal**, Assistant Professor, CSED.
+Built for **UCS553 Enterprise Web Application** ([source on GitHub](https://github.com/Am-berneal/carerelay)) at [Thapar Institute of Engineering and Technology](https://www.thapar.edu), Patiala.
+Team: **[Amberneal Singh](https://github.com/Am-berneal)** (1024030617) and **Ishaan Garg** (1024030604), subgroup 3C44. Guide: **Vikramjit Singh Bhathal**, Assistant Professor, CSED.
 
-**Status, in one line.** The full application is built and runs with one command: login with four roles, ward board, patient chart with NEWS2, medicine round, SBAR handoff with acknowledgement, alerts, dashboard, audit log and CareChain, a hash-chained record that catches any change made behind the app's back. It runs on demo ward data and has not been used in a real hospital. Everything below that is not built is marked so.
+**Status, in one line.** The full application is built and runs with one command: login with four roles, ward board, patient chart with [NEWS2](https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/), medicine round, [SBAR](https://en.wikipedia.org/wiki/SBAR) handoff with acknowledgement, alerts, dashboard, audit log and CareChain, a hash-chained record that catches any change made behind the app's back. It runs on demo ward data and has not been used in a real hospital. Everything below that is not built is marked so.
 
 ---
 
@@ -45,13 +55,17 @@ In a hospital ward, nurses change shift two or three times a day. At every chang
 | **Warning signs are seen late** | Vitals sit on paper charts, so a patient who is slowly getting worse is noticed only when it is serious. |
 | **Nothing is recorded** | If something goes wrong, nobody can check what was handed over, by whom and when. |
 
-The Joint Commission found that communication failures were part of **30%** of malpractice claims, and receiving nurses judged **37%** of handoffs as unsuccessful (Sentinel Event Alert 58, 2017). The shift change is one of the riskiest moments in patient care.
+The Joint Commission found that communication failures were part of **30%** of malpractice claims, and receiving nurses judged **37%** of handoffs as unsuccessful ([Sentinel Event Alert 58, 2017](https://psnet.ahrq.gov/issue/inadequate-hand-communication)). The shift change is one of the riskiest moments in patient care.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## The idea
 
 The name comes from a relay race. **Care is the baton.** A patient is handed over only when the next nurse actually takes it.
 
-CareRelay gives every patient one live chart, scores every set of vitals with NEWS2, tracks every dose, and fills in the handoff from what was already recorded. The outgoing nurse only checks and submits. The incoming nurse reads, can ask a question, and must acknowledge each patient. If nobody does within 30 minutes, the head nurse is alerted.
+CareRelay gives every patient one live chart, scores every set of vitals with [NEWS2](https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/), tracks every dose, and fills in the handoff from what was already recorded. The outgoing nurse only checks and submits. The incoming nurse reads, can ask a question, and must acknowledge each patient. If nobody does within 30 minutes, the head nurse is alerted.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## What it does
 
@@ -77,7 +91,9 @@ CareRelay gives every patient one live chart, scores every set of vitals with NE
 | **Doctor** | Ward board, patient charts and high score alerts |
 | **Admin** | Staff and beds, the dashboard and the full audit log |
 
-Every page checks the role on the server. A nurse who types `/admin` gets a 403, not just a hidden button.
+Every page checks the role on the server. A nurse who types [`/admin`](backend/src/main/java/com/carerelay/web/AdminController.java) gets a 403, not just a hidden button.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## What makes it different
 
@@ -91,7 +107,7 @@ Most ward software treats the handoff as a note someone writes. CareRelay treats
 | Getting worse | Seen on the next paper round | Numbers in a table | **NEWS2 worked out on save**, bed turns red, alert raised |
 | Doses | Ticked on a sheet | Marked given | **Window checked, double dosing refused**, skip needs a reason |
 | Proof later | None | An editable log | **CareChain**: any change after handover shows up in amber |
-| Needs internet AI | - | Often | **Never**. Gemini is optional, a built-in writer always works |
+| Needs internet AI | - | Often | **Never**. [Gemini](https://ai.google.dev/gemini-api/docs) is optional, a built-in writer always works |
 
 **Our three USPs, in one line each:**
 
@@ -99,9 +115,11 @@ Most ward software treats the handoff as a note someone writes. CareRelay treats
 2. **Zero-typing SBAR.** The handoff writes itself from vitals, doses and notes already saved during the shift.
 3. **CareChain.** Every handoff is sealed with a SHA-256 fingerprint at handover and checked again when it is opened, so a quiet edit can't hide.
 
+<p align="right"><a href="#top">Back to top ↑</a></p>
+
 ## Screens
 
-These are screenshots of the real app running at `localhost:8080` with the demo ward. All names are made up.
+These are screenshots of the real app running at [`localhost:8080`](http://localhost:8080) with the demo ward. All names are made up.
 
 <table>
   <tr>
@@ -128,7 +146,9 @@ These are screenshots of the real app running at `localhost:8080` with the demo 
 
 ### Small things that make it feel alive
 
-The patient's name glides from the bed card into the chart page (cross-document View Transitions). Cards rise in one after another, numbers count up, the gauge and trend line draw themselves, critical beds carry a live ECG trace, and accepting a handoff passes a small baton across the card. A heartbeat trace runs along the sidebar on every page, like a ward monitor. On the CareChain tab the chain links snap together, the latest hash types itself out and the rows slide in; if the chain is broken, a link snaps loose and turns amber. Everything except the sidebar heartbeat switches off for users who ask their system for reduced motion.
+The patient's name glides from the bed card into the chart page (cross-document [View Transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API)). Cards rise in one after another, numbers count up, the gauge and trend line draw themselves, critical beds carry a live ECG trace, and accepting a handoff passes a small baton across the card. A heartbeat trace runs along the sidebar on every page, like a ward monitor. On the CareChain tab the chain links snap together, the latest hash types itself out and the rows slide in; if the chain is broken, a link snaps loose and turns amber. Everything except the sidebar heartbeat switches off for users who ask their system for reduced motion.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## How it works
 
@@ -156,10 +176,12 @@ flowchart LR
 | **Dose window** | Due from 30 minutes before its time to 30 minutes after, then overdue. Not given after 4 hours, it is marked missed. |
 | **Handoff timing** | Opens 30 minutes before shift end. Submitted after shift end is marked late. Not acknowledged 30 minutes into the next shift, the head nurse is alerted. |
 | **Shifts** | Morning 08:00 to 14:00, Evening 14:00 to 20:00, Night 20:00 to 08:00. |
-| **Safe doses** | The dose row is locked while it is marked (`PESSIMISTIC_WRITE`), so two nurses can never give the same dose twice. |
+| **Safe doses** | The dose row is locked while it is marked ([`PESSIMISTIC_WRITE`](backend/src/main/java/com/carerelay/repository/DoseRepository.java)), so two nurses can never give the same dose twice. |
 | **Safe logins** | BCrypt passwords. Five wrong tries lock the account for 15 minutes, and the page says how many tries are left. |
 
-These rules live in the `core` package with no Spring code at all, so they are easy to read and test.
+These rules live in the [`core`](backend/src/main/java/com/carerelay/core/) package with no Spring code at all, so they are easy to read and test.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Architecture
 
@@ -180,17 +202,19 @@ flowchart TB
 
 | Layer | What it is |
 | --- | --- |
-| **Interface** | Thymeleaf pages rendered on the server, one CSS file and a small `motion.js`. Works in any browser, no build step. |
+| **Interface** | Thymeleaf pages rendered on the server, one CSS file and a small [`motion.js`](backend/src/main/resources/static/js/motion.js). Works in any browser, no build step. |
 | **Security** | Spring Security with BCrypt, role checks on every URL, role match at login, account lock after 5 tries, remember me. |
-| **Web** | 8 controllers and a `@ControllerAdvice` that gives every page the shift, the clock and badge counts, and friendly error pages. |
+| **Web** | 8 controllers and a [`@ControllerAdvice`](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html) that gives every page the shift, the clock and badge counts, and friendly error pages. |
 | **Services** | Ward rules, the medicine round, the handoff workflow, alerts, audit log, PDF and summary. |
-| **Core** | `News2Calculator`, `Vitals`, `DoseWindow`, `HandoffRules`, `Shift`, `SbarBuilder`, `SummaryWriter`, `ChartMath`, `HashChain`. Plain Java. |
-| **Data** | 8 tables through Spring Data JPA: `users`, `patients`, `vitals`, `doses`, `handoffs`, `alerts`, `audit_log`, `care_chain`. |
-| **Jobs** | `AlertJobs` runs every 60 seconds: overdue doses, missed doses, late handoffs. |
+| **Core** | [`News2Calculator`](backend/src/main/java/com/carerelay/core/News2Calculator.java), [`Vitals`](backend/src/main/java/com/carerelay/core/Vitals.java), [`DoseWindow`](backend/src/main/java/com/carerelay/core/DoseWindow.java), [`HandoffRules`](backend/src/main/java/com/carerelay/core/HandoffRules.java), [`Shift`](backend/src/main/java/com/carerelay/core/Shift.java), [`SbarBuilder`](backend/src/main/java/com/carerelay/core/SbarBuilder.java), [`SummaryWriter`](backend/src/main/java/com/carerelay/core/SummaryWriter.java), [`ChartMath`](backend/src/main/java/com/carerelay/core/ChartMath.java), [`HashChain`](backend/src/main/java/com/carerelay/core/HashChain.java). Plain Java. |
+| **Data** | 8 tables through Spring Data JPA: `users`, `patients`, `vitals`, `doses`, `handoffs`, `alerts`, [`audit_log`](backend/src/main/java/com/carerelay/model/AuditEntry.java), [`care_chain`](backend/src/main/java/com/carerelay/model/LedgerBlock.java). |
+| **Jobs** | [`AlertJobs`](backend/src/main/java/com/carerelay/scheduler/AlertJobs.java) runs every 60 seconds: overdue doses, missed doses, late handoffs. |
 
 ### The summary is optional, never required
 
-The Summary button calls the Gemini API if `GEMINI_API_KEY` is set. If there is no key, or the call fails, `SummaryWriter` builds the summary in Java from the same records. The handoff never waits on an outside service.
+The Summary button calls the Gemini API if [`GEMINI_API_KEY`](https://aistudio.google.com/apikey) is set. If there is no key, or the call fails, [`SummaryWriter`](backend/src/main/java/com/carerelay/core/SummaryWriter.java) builds the summary in Java from the same records. The handoff never waits on an outside service.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Backend
 
@@ -202,17 +226,17 @@ All backend code lives in the [`backend/`](backend/) folder.
 
 | Job | What it does | Where in the code |
 | --- | --- | --- |
-| **Who you are** | Checks email and password (BCrypt), checks the role chosen at login, locks an account after 5 wrong tries, keeps the session | `config/SecurityConfig`, `service/UserService`, `service/LoginAttempts` |
-| **What you may open** | Checks every request: `/admin` needs Admin, `/dashboard` needs Head Nurse or Admin, the handoff pages need Nurse, every other page needs a signed-in user. Only the nurse who gave a handoff can answer its question | `config/SecurityConfig`, `service/HandoffService` |
-| **Ward rules** | NEWS2 score and risk, dose window, handoff timing, shifts, SBAR text | `core/` (plain Java, no Spring) |
-| **Business steps** | Save vitals, give or skip a dose, prepare, submit, question and acknowledge a handoff, resolve an alert | `service/` |
-| **Safe saving** | Each step runs in one database transaction; a dose row is locked while it is marked so two nurses can't give it twice | `service/DoseService`, `repository/DoseRepository` |
-| **Data** | 8 tables through Spring Data JPA: users, patients, vitals, doses, handoffs, alerts, audit_log, care_chain | `model/`, `repository/` |
-| **Tamper evidence** | Chains every audit entry and every handoff seal into CareChain, and checks the whole chain on demand | `core/HashChain`, `service/LedgerService` |
-| **Watching the clock** | A job every 60 seconds raises overdue-dose alerts, marks doses missed after 4 hours and flags handoffs not acknowledged in 30 minutes | `scheduler/AlertJobs` |
-| **Records** | Writes every action to the audit log; builds the handoff PDF | `service/AuditService`, `service/HandoffPdfService` |
-| **Summary** | Calls the Gemini API if a key is set, otherwise writes the summary itself | `service/AiSummaryService`, `core/SummaryWriter` |
-| **Pages** | Fills Thymeleaf templates with data and sends finished HTML to the browser | `web/` controllers, `templates/` |
+| **Who you are** | Checks email and password (BCrypt), checks the role chosen at login, locks an account after 5 wrong tries, keeps the session | [`config/SecurityConfig`](backend/src/main/java/com/carerelay/config/SecurityConfig.java), [`service/UserService`](backend/src/main/java/com/carerelay/service/UserService.java), [`service/LoginAttempts`](backend/src/main/java/com/carerelay/service/LoginAttempts.java) |
+| **What you may open** | Checks every request: [`/admin`](backend/src/main/java/com/carerelay/web/AdminController.java) needs Admin, [`/dashboard`](backend/src/main/java/com/carerelay/web/DashboardController.java) needs Head Nurse or Admin, the handoff pages need Nurse, every other page needs a signed-in user. Only the nurse who gave a handoff can answer its question | [`config/SecurityConfig`](backend/src/main/java/com/carerelay/config/SecurityConfig.java), [`service/HandoffService`](backend/src/main/java/com/carerelay/service/HandoffService.java) |
+| **Ward rules** | NEWS2 score and risk, dose window, handoff timing, shifts, SBAR text | [`core/`](backend/src/main/java/com/carerelay/core/) (plain Java, no Spring) |
+| **Business steps** | Save vitals, give or skip a dose, prepare, submit, question and acknowledge a handoff, resolve an alert | [`service/`](backend/src/main/java/com/carerelay/service/) |
+| **Safe saving** | Each step runs in one database transaction; a dose row is locked while it is marked so two nurses can't give it twice | [`service/DoseService`](backend/src/main/java/com/carerelay/service/DoseService.java), [`repository/DoseRepository`](backend/src/main/java/com/carerelay/repository/DoseRepository.java) |
+| **Data** | 8 tables through Spring Data JPA: users, patients, vitals, doses, handoffs, alerts, audit_log, care_chain | [`model/`](backend/src/main/java/com/carerelay/model/), [`repository/`](backend/src/main/java/com/carerelay/repository/) |
+| **Tamper evidence** | Chains every audit entry and every handoff seal into CareChain, and checks the whole chain on demand | [`core/HashChain`](backend/src/main/java/com/carerelay/core/HashChain.java), [`service/LedgerService`](backend/src/main/java/com/carerelay/service/LedgerService.java) |
+| **Watching the clock** | A job every 60 seconds raises overdue-dose alerts, marks doses missed after 4 hours and flags handoffs not acknowledged in 30 minutes | [`scheduler/AlertJobs`](backend/src/main/java/com/carerelay/scheduler/AlertJobs.java) |
+| **Records** | Writes every action to the audit log; builds the handoff PDF | [`service/AuditService`](backend/src/main/java/com/carerelay/service/AuditService.java), [`service/HandoffPdfService`](backend/src/main/java/com/carerelay/service/HandoffPdfService.java) |
+| **Summary** | Calls the Gemini API if a key is set, otherwise writes the summary itself | [`service/AiSummaryService`](backend/src/main/java/com/carerelay/service/AiSummaryService.java), [`core/SummaryWriter`](backend/src/main/java/com/carerelay/core/SummaryWriter.java) |
+| **Pages** | Fills Thymeleaf templates with data and sends finished HTML to the browser | [`web/`](backend/src/main/java/com/carerelay/web/) controllers, [`templates/`](backend/src/main/resources/templates/) |
 
 ### What happens when a nurse saves vitals
 
@@ -248,32 +272,34 @@ All pages are server-rendered. Every form is a normal `POST` with a CSRF token, 
 
 | Method | Path | What it does | Who |
 | --- | --- | --- | --- |
-| GET | `/login` | Sign in page | Everyone |
-| POST | `/login` | Checks email, password and role | Everyone |
-| POST | `/logout` | Signs out | Signed in |
-| GET | `/` | Ward board, 12 beds by risk | All roles |
-| GET | `/patients` | Patient list and search | All roles |
-| GET | `/patients/{id}` | Patient chart: gauge, trend, readings | All roles |
-| POST | `/patients/{id}/vitals` | Save a set of vitals, score it, raise alerts | All roles |
-| GET | `/medicines` | Medicine round: overdue, due, upcoming | All roles |
-| POST | `/medicines/{id}/give` | Mark a dose given (row locked) | All roles |
-| POST | `/medicines/{id}/skip` | Skip a dose with a reason | All roles |
-| GET | `/handoff` | Outgoing nurse's handoffs, SBAR filled in | Nurse |
-| POST | `/handoff/{id}/save` | Save the SBAR; with `action` = `summary`, `rebuild` or `submit` | Nurse |
-| POST | `/handoff/{id}/answer` | Answer the next nurse's question | Nurse |
-| GET | `/handoff/incoming` | Incoming nurse's list, critical first | Nurse |
-| POST | `/handoff/{id}/ack` | Acknowledge a patient, become the nurse in charge | Nurse |
-| POST | `/handoff/{id}/ask` | Send a question back before accepting | Nurse |
-| GET | `/handoff/{id}/pdf` | Download the handoff as PDF, with its CareChain proof printed at the bottom | Signed in |
-| GET | `/alerts` | Open alerts | All roles |
-| POST | `/alerts/{id}/resolve` | Mark an alert resolved | All roles |
-| GET | `/dashboard` | Head nurse dashboard with charts | Head Nurse, Admin |
-| GET | `/admin` | Staff, beds and audit log | Admin |
-| GET | `/admin?tab=chain` | CareChain: checks every block and every audit entry, shows the latest hash | Admin |
+| GET | [`/login`](backend/src/main/java/com/carerelay/web/LoginController.java) | Sign in page | Everyone |
+| POST | [`/login`](backend/src/main/java/com/carerelay/web/LoginController.java) | Checks email, password and role | Everyone |
+| POST | [`/logout`](backend/src/main/java/com/carerelay/web/LoginController.java) | Signs out | Signed in |
+| GET | [`/`](/) | Ward board, 12 beds by risk | All roles |
+| GET | [`/patients`](backend/src/main/java/com/carerelay/web/PatientController.java) | Patient list and search | All roles |
+| GET | [`/patients/{id}`](backend/src/main/java/com/carerelay/web/PatientController.java) | Patient chart: gauge, trend, readings | All roles |
+| POST | [`/patients/{id}/vitals`](backend/src/main/java/com/carerelay/web/PatientController.java) | Save a set of vitals, score it, raise alerts | All roles |
+| GET | [`/medicines`](backend/src/main/java/com/carerelay/web/MedicineController.java) | Medicine round: overdue, due, upcoming | All roles |
+| POST | [`/medicines/{id}/give`](backend/src/main/java/com/carerelay/web/MedicineController.java) | Mark a dose given (row locked) | All roles |
+| POST | [`/medicines/{id}/skip`](backend/src/main/java/com/carerelay/web/MedicineController.java) | Skip a dose with a reason | All roles |
+| GET | [`/handoff`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Outgoing nurse's handoffs, SBAR filled in | Nurse |
+| POST | [`/handoff/{id}/save`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Save the SBAR; with `action` = `summary`, `rebuild` or `submit` | Nurse |
+| POST | [`/handoff/{id}/answer`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Answer the next nurse's question | Nurse |
+| GET | [`/handoff/incoming`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Incoming nurse's list, critical first | Nurse |
+| POST | [`/handoff/{id}/ack`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Acknowledge a patient, become the nurse in charge | Nurse |
+| POST | [`/handoff/{id}/ask`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Send a question back before accepting | Nurse |
+| GET | [`/handoff/{id}/pdf`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Download the handoff as PDF, with its CareChain proof printed at the bottom | Signed in |
+| GET | [`/alerts`](backend/src/main/java/com/carerelay/web/AlertController.java) | Open alerts | All roles |
+| POST | [`/alerts/{id}/resolve`](backend/src/main/java/com/carerelay/web/AlertController.java) | Mark an alert resolved | All roles |
+| GET | [`/dashboard`](backend/src/main/java/com/carerelay/web/DashboardController.java) | Head nurse dashboard with charts | Head Nurse, Admin |
+| GET | [`/admin`](backend/src/main/java/com/carerelay/web/AdminController.java) | Staff, beds and audit log | Admin |
+| GET | [`/admin?tab=chain`](backend/src/main/java/com/carerelay/web/AdminController.java) | CareChain: checks every block and every audit entry, shows the latest hash | Admin |
 
 ### Why the backend renders the pages
 
-We chose server-rendered pages (Thymeleaf) over a separate front end with a JSON API. The whole app is one Java project, one build and one deploy, the role checks and the data sit on the same server, and pages load fast on old ward computers because there is no big JavaScript bundle. The small `motion.js` only adds animations; nothing breaks if it doesn't load.
+We chose server-rendered pages (Thymeleaf) over a separate front end with a JSON API. The whole app is one Java project, one build and one deploy, the role checks and the data sit on the same server, and pages load fast on old ward computers because there is no big JavaScript bundle. The small [`motion.js`](backend/src/main/resources/static/js/motion.js) only adds animations; nothing breaks if it doesn't load.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## CareChain: blockchain for the handoff
 
@@ -294,8 +320,8 @@ flowchart LR
 | When | Block | What its hash covers |
 | --- | --- | --- |
 | Any audited action (vitals, dose given or skipped, alert resolved, question, answer) | One block per audit entry | Every column of the audit row |
-| Outgoing nurse submits a handoff | `HANDOFF_SEALED` | Patient, shift, both nurses, all four SBAR parts, summary, pending tasks, critical flag |
-| Incoming nurse acknowledges | `HANDOFF_RECEIVED` | The same text again, so both nurses have signed for exactly the same handoff |
+| Outgoing nurse submits a handoff | [`HANDOFF_SEALED`](backend/src/main/java/com/carerelay/service/LedgerService.java) | Patient, shift, both nurses, all four SBAR parts, summary, pending tasks, critical flag |
+| Incoming nurse acknowledges | [`HANDOFF_RECEIVED`](backend/src/main/java/com/carerelay/service/LedgerService.java) | The same text again, so both nurses have signed for exactly the same handoff |
 
 **What it catches** (tested on the running app by editing the database directly):
 
@@ -317,6 +343,8 @@ flowchart LR
 
 The chain logic is plain Java in [`HashChain.java`](backend/src/main/java/com/carerelay/core/HashChain.java) with 6 JUnit tests; [`LedgerService.java`](backend/src/main/java/com/carerelay/service/LedgerService.java) connects it to the app.
 
+<p align="right"><a href="#top">Back to top ↑</a></p>
+
 ## Results
 
 What we measured on the finished app:
@@ -329,7 +357,7 @@ What we measured on the finished app:
 | Audit entry edited in the database | Caught: chain check names the broken block |
 | Wrong vitals (SpO2 120, temperature 98.6, empty fields) | Caught with a message under each field, nothing saved |
 | Same dose marked by two nurses | Second one refused with the name of who gave it |
-| Nurse opening `/admin` or `/dashboard`; doctor or admin opening `/handoff` | Blocked with a 403 |
+| Nurse opening [`/admin`](backend/src/main/java/com/carerelay/web/AdminController.java) or [`/dashboard`](backend/src/main/java/com/carerelay/web/DashboardController.java); doctor or admin opening [`/handoff`](backend/src/main/java/com/carerelay/web/HandoffController.java) | Blocked with a 403 |
 | Gemini key removed | Summary still made by the built-in writer |
 | Fresh start | Demo ward of 12 beds and 11 patients loaded every time |
 | Printed handoff PDF | Opens for every signed-in role and carries the CareChain block and fingerprint |
@@ -378,6 +406,8 @@ A: Last vitals: RR 22, SpO2 94% on oxygen, BP 112, pulse 96, temp 38.2 C. Not gi
 R: Recheck SpO2 at 14:30.
 ```
 
+<p align="right"><a href="#top">Back to top ↑</a></p>
+
 ## What we state openly
 
 - **Not used in a real hospital.** All patients and staff are demo data. It has not been tested with nurses on a real shift.
@@ -386,7 +416,9 @@ R: Recheck SpO2 at 14:30.
 - **One ward.** The demo has Ward 3B with 12 beds.
 - **No speed or load numbers.** We have not load-tested it, so we don't quote any.
 - **CareChain runs on one server.** It proves records weren't changed after the fact, but someone with full database access could rebuild the whole chain; comparing with a printed daily hash catches that.
-- **The free hosting sleeps.** On Render's free plan the first page after a quiet spell takes about a minute.
+- **The free hosting sleeps.** On [Render's free plan](https://render.com/docs/free) the first page after a quiet spell takes about a minute.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Run it yourself
 
@@ -420,7 +452,7 @@ Use MySQL instead of the built-in H2 database:
 mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
 ```
 
-It reads `DB_URL`, `DB_USER` and `DB_PASSWORD`, and creates the `carerelay` database if it is missing.
+It reads [`DB_URL`](#run-it-yourself), [`DB_USER`](#run-it-yourself) and [`DB_PASSWORD`](#run-it-yourself), and creates the `carerelay` database if it is missing.
 
 Optional Gemini summary:
 
@@ -428,56 +460,66 @@ Optional Gemini summary:
 export GEMINI_API_KEY=your-key        # Windows PowerShell: $env:GEMINI_API_KEY="your-key"
 ```
 
+<p align="right"><a href="#top">Back to top ↑</a></p>
+
 ## Deploy it
 
-The repository is ready to host on Render: `render.yaml` points Render at `backend/Dockerfile`.
+The repository is ready to host on [Render](https://render.com): [`render.yaml`](render.yaml) points Render at [`backend/Dockerfile`](backend/Dockerfile).
 
 1. Sign in to [render.com](https://render.com) with GitHub.
 2. Choose **New → Blueprint**, pick this repository and click **Apply**.
 3. Wait for the first build (about 5 to 8 minutes) until it shows **Live**, then open the link Render gives.
-4. Optional: under **Environment**, add `GEMINI_API_KEY` for Gemini summaries.
+4. Optional: under **Environment**, add [`GEMINI_API_KEY`](https://aistudio.google.com/apikey) for Gemini summaries.
 
 On the free plan the app sleeps after 15 minutes without visitors, so the first page after that takes about a minute. The demo data resets on every restart.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Research
 
 Before and after building, we checked what nurses actually complain about and what similar open-source projects are working on. Full notes and sources: [`docs/RESEARCH.md`](docs/RESEARCH.md).
 
-- **Top nurse complaints (last year):** charting the same thing twice, screens out of step with the shift, too many pop-up alerts, data silently dropped or overwritten, and no real handoff tool. CareRelay answers all but data from other hospitals (FHIR, future work).
-- **Open-source issues:** of 7 open issues we found in similar projects, 4 were fixed during December 2026; checking a given dose against the order (CARE) is still open.
+- **Top nurse complaints (last year):** charting the same thing twice, screens out of step with the shift, too many pop-up alerts, data silently dropped or overwritten, and no real handoff tool. CareRelay answers all but data from other hospitals ([FHIR](https://hl7.org/fhir/), future work).
+- **Open-source issues:** of 7 open issues we found in similar projects, 4 were fixed during December 2026; checking a given dose against the order ([CARE](https://github.com/ohcnetwork/care)) is still open.
 - **CARE's roadmap** plans a handover chart and a NEWS2 calculator but its recent code work is elsewhere; CareRelay already has both.
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Tech stack
 
 | Part | Used |
 | --- | --- |
-| Language | Java 17 |
-| Framework | Spring Boot 3.3, Spring MVC |
-| Security | Spring Security, BCrypt |
-| Data | Spring Data JPA, Hibernate, MySQL 8, H2 |
-| Pages | Thymeleaf, HTML, CSS, a little JavaScript; charts drawn as SVG from Java |
-| Tamper evidence | CareChain: SHA-256 hash chain in plain Java (`java.security.MessageDigest`) |
-| Other | OpenPDF, Gemini API (optional), Spring `@Scheduled` |
-| Testing | JUnit 5 |
-| Build and hosting | Maven, Docker, Render |
+| Language | [Java 17](https://openjdk.org/projects/jdk/17/) |
+| Framework | [Spring Boot 3.3](https://spring.io/projects/spring-boot), [Spring MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html) |
+| Security | [Spring Security](https://spring.io/projects/spring-security), [BCrypt](https://en.wikipedia.org/wiki/Bcrypt) |
+| Data | [Spring Data JPA](https://spring.io/projects/spring-data-jpa), [Hibernate](https://hibernate.org/orm/), [MySQL 8](https://dev.mysql.com/doc/refman/8.0/en/), [H2](https://h2database.com) |
+| Pages | [Thymeleaf](https://www.thymeleaf.org), [HTML](https://developer.mozilla.org/en-US/docs/Web/HTML), [CSS](https://developer.mozilla.org/en-US/docs/Web/CSS), a little [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript); charts drawn as [SVG](https://developer.mozilla.org/en-US/docs/Web/SVG) from Java |
+| Tamper evidence | [CareChain](#carechain-blockchain-for-the-handoff): [SHA-256](https://en.wikipedia.org/wiki/SHA-2) [hash chain](https://en.wikipedia.org/wiki/Hash_chain) in plain Java ([`java.security.MessageDigest`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/MessageDigest.html)) |
+| Other | [OpenPDF](https://github.com/LibrePDF/OpenPDF), [Gemini API](https://ai.google.dev/gemini-api/docs) (optional), Spring [`@Scheduled`](https://docs.spring.io/spring-framework/reference/integration/scheduling.html) |
+| Testing | [JUnit 5](https://junit.org/junit5/) |
+| Build and hosting | [Maven](https://maven.apache.org), [Docker](https://www.docker.com), [Render](https://render.com) |
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Repository
 
 | Path | What's there |
 | --- | --- |
-| `backend/` | The Spring Boot app: all Java code, pages, `pom.xml` and `Dockerfile`. See [`backend/README.md`](backend/README.md) |
-| `backend/src/main/java/com/carerelay/core/` | Ward rules in plain Java, and `HashChain` for CareChain |
-| `backend/src/main/java/com/carerelay/model/` | 8 entity classes (including `LedgerBlock`) and 5 enums |
-| `backend/src/main/java/com/carerelay/repository/` | 8 Spring Data repositories, including the locked dose query |
-| `backend/src/main/java/com/carerelay/service/` | Business logic, alerts, audit, `LedgerService`, PDF, summary, exceptions |
-| `backend/src/main/java/com/carerelay/web/` | 8 controllers and the global advice |
-| `backend/src/main/java/com/carerelay/scheduler/` | `AlertJobs`, every 60 seconds |
-| `backend/src/main/java/com/carerelay/config/` | Security, password encoder, demo ward data |
-| `backend/src/main/resources/` | Thymeleaf pages, `app.css`, `motion.js`, logo, settings |
-| `backend/src/test/java/` | `CoreRulesTest`, `HashChainTest` |
-| `docs/RESEARCH.md` | What nurses complain about, related open-source issues, CARE's roadmap |
-| `docs/screenshots/` | The screenshots used in this README |
-| `render.yaml` | Render hosting, pointed at `backend/` |
+| [`backend/`](backend/) | The Spring Boot app: all Java code, pages, [`pom.xml`](backend/pom.xml) and [`Dockerfile`](backend/Dockerfile). See [`backend/README.md`](backend/README.md) |
+| [`backend/src/main/java/com/carerelay/core/`](backend/src/main/java/com/carerelay/core/) | Ward rules in plain Java, and [`HashChain`](backend/src/main/java/com/carerelay/core/HashChain.java) for CareChain |
+| [`backend/src/main/java/com/carerelay/model/`](backend/src/main/java/com/carerelay/model/) | 8 entity classes (including [`LedgerBlock`](backend/src/main/java/com/carerelay/model/LedgerBlock.java)) and 5 enums |
+| [`backend/src/main/java/com/carerelay/repository/`](backend/src/main/java/com/carerelay/repository/) | 8 Spring Data repositories, including the locked dose query |
+| [`backend/src/main/java/com/carerelay/service/`](backend/src/main/java/com/carerelay/service/) | Business logic, alerts, audit, [`LedgerService`](backend/src/main/java/com/carerelay/service/LedgerService.java), PDF, summary, exceptions |
+| [`backend/src/main/java/com/carerelay/web/`](backend/src/main/java/com/carerelay/web/) | 8 controllers and the global advice |
+| [`backend/src/main/java/com/carerelay/scheduler/`](backend/src/main/java/com/carerelay/scheduler/) | [`AlertJobs`](backend/src/main/java/com/carerelay/scheduler/AlertJobs.java), every 60 seconds |
+| [`backend/src/main/java/com/carerelay/config/`](backend/src/main/java/com/carerelay/config/) | Security, password encoder, demo ward data |
+| [`backend/src/main/resources/`](backend/src/main/resources/) | Thymeleaf pages, [`app.css`](backend/src/main/resources/static/css/app.css), [`motion.js`](backend/src/main/resources/static/js/motion.js), logo, settings |
+| [`backend/src/test/java/`](backend/src/test/java/) | [`CoreRulesTest`](backend/src/test/java/com/carerelay/core/CoreRulesTest.java), [`HashChainTest`](backend/src/test/java/com/carerelay/core/HashChainTest.java) |
+| [`docs/RESEARCH.md`](docs/RESEARCH.md) | What nurses complain about, related open-source issues, CARE's roadmap |
+| [`docs/screenshots/`](docs/screenshots/) | The screenshots used in this README |
+| [`render.yaml`](render.yaml) | Render hosting, pointed at [`backend/`](backend/) |
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Future scope
 
@@ -485,18 +527,51 @@ Before and after building, we checked what nurses actually complain about and wh
 - A mobile app with push alerts
 - Voice notes at shift end turned into text
 - Admission, transfer and doctor orders from screens
-- Link with a hospital's main system using the FHIR standard
+- Link with a hospital's main system using the [FHIR](https://hl7.org/fhir/) standard
 - Handoffs between departments, for example ICU to ward
 - Send the daily CareChain hash to a public timestamping service, so even a full rewrite of the chain is caught
 
+<p align="right"><a href="#top">Back to top ↑</a></p>
+
 ## References
 
-- The Joint Commission, *Sentinel Event Alert 58: Inadequate hand-off communication*, 2017
-- Royal College of Physicians, *National Early Warning Score (NEWS) 2*, 2017
+- The Joint Commission, [*Sentinel Event Alert 58: Inadequate hand-off communication*](https://psnet.ahrq.gov/issue/inadequate-hand-communication), 2017
+- Royal College of Physicians, [*National Early Warning Score (NEWS) 2*](https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/), 2017
 - [Spring Boot](https://docs.spring.io/spring-boot/), [Spring Security](https://docs.spring.io/spring-security/reference/), [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/) and [Thymeleaf](https://www.thymeleaf.org/documentation.html) documentation
+
+<p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## Licence
 
-Copyright (c) 2026 Amberneal Singh and Ishaan Garg. All rights reserved.
+Copyright (c) 2026 [Amberneal Singh](https://github.com/Am-berneal) and Ishaan Garg. All rights reserved.
 
-This code is public so our teachers and evaluators at TIET can review it. It is a course project, not open source, and no licence to reuse it is granted. Libraries it uses keep their own licences.
+CareRelay is a course project for UCS553 at [TIET](https://www.thapar.edu). The code is public so our teachers and evaluators can review it. It is **not open source**, and no licence to reuse it is granted.
+
+**You may:**
+- read the code and the documents in this repository
+- clone it and run it on your own computer to review, test or grade it
+- link to this repository or quote short parts of it, with credit to the authors
+
+**Please don't, without our written permission:**
+- copy the code, design, screenshots or report into another project, assignment or submission
+- host it publicly as your own, or use it for any paid or commercial work
+- remove or change the names of the authors
+
+To ask for permission, contact [Amberneal Singh on GitHub](https://github.com/Am-berneal).
+
+**Not for real patients.** CareRelay is a student prototype, not a certified medical device. Every patient, staff member and record in it is made-up demo data. Do not use it to make decisions about real patient care.
+
+**Third-party parts keep their own licences:**
+
+| Part | Licence |
+| --- | --- |
+| [Spring Boot](https://github.com/spring-projects/spring-boot), [Spring Security](https://github.com/spring-projects/spring-security), [Spring Data JPA](https://github.com/spring-projects/spring-data-jpa) | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| [Thymeleaf](https://github.com/thymeleaf/thymeleaf) and its Spring Security extras | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| [Hibernate ORM](https://hibernate.org/community/license/) (used through Spring Data JPA) | [LGPL 2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) |
+| [H2 Database](https://h2database.com/html/license.html) | [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/) or [EPL 1.0](https://www.eclipse.org/legal/epl-v10.html) |
+| [MySQL Connector/J](https://github.com/mysql/mysql-connector-j) | [GPL 2.0 with the Universal FOSS Exception](https://oss.oracle.com/licenses/universal-foss-exception/) |
+| [OpenPDF](https://github.com/LibrePDF/OpenPDF) | [LGPL 2.1](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html) or [MPL 2.0](https://www.mozilla.org/en-US/MPL/2.0/) |
+| [JUnit 5](https://github.com/junit-team/junit5) | [EPL 2.0](https://www.eclipse.org/legal/epl-2.0/) |
+| [Inter](https://rsms.me/inter/) font | [SIL Open Font Licence 1.1](https://openfontlicense.org) |
+| [Material Symbols](https://fonts.google.com/icons) icons | [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| [NEWS2](https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/) scoring rules | © Royal College of Physicians 2017, used with acknowledgement as the RCP asks |
