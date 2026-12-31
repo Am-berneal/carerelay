@@ -53,19 +53,25 @@
             </div>
 
             <th:block th:if="${tab == 'chain'}">
+                <div class="card chain-head" data-rise th:classappend="${check.intact()} ? '' : 'chain-broken'">
+                    <div class="chain-links" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                    <div><div class="big" th:attr="data-count=${chainSize}" th:text="${chainSize}">42</div><div class="small muted">blocks</div></div>
+                    <div style="flex:1;min-width:220px">
+                        <b th:text="${check.intact()} ? 'Chain intact' : 'Chain broken at block #' + ${check.brokenAt()}" th:style="${check.intact()} ? 'color:#047857' : 'color:#B45309'">Chain intact</b>
+                        <div class="small" th:if="${head != null}">Latest hash <code class="hash-reveal" th:text="${head.hash}">hash</code></div>
+                    </div>
+                </div>
                 <div class="okbox mb" data-rise th:if="${check.intact()}"><span class="ms">verified</span>
-                    <div><b>Chain intact.</b> All <b th:text="${chainSize}">42</b> blocks link up, and every audit entry still matches the block that protects it.
-                        <div class="small" style="margin-top:4px" th:if="${head != null}">
-                            Latest block <b th:text="'#' + ${head.indexNo}">#42</b> · hash <code th:text="${head.hash}">hash</code></div>
+                    <div>All <b th:text="${chainSize}">42</b> blocks link up, and every audit entry still matches the block that protects it.
                         <div class="small muted" style="margin-top:4px">Write down or print the latest hash at the end of each day. If anyone later rewrites the whole chain, it will no longer end in this hash.</div></div></div>
                 <div class="note mb" data-rise th:unless="${check.intact()}"><span class="ms">gpp_maybe</span>
-                    <div><b>Chain broken at block <span th:text="'#' + ${check.brokenAt()}">#7</span>.</b>
-                        <span th:text="${check.reason()}">Block changed.</span>
+                    <div><b th:text="${check.reason()}">Block changed.</b>
                         <div class="small" style="margin-top:4px">Something in the records was changed outside CareRelay. Tell the nursing superintendent and compare with the last printed hash.</div></div></div>
                 <div class="card" data-rise>
                     <table class="t">
                         <thead><tr><th>Block</th><th>Time</th><th>By</th><th>Action</th><th>Record</th><th>Previous hash</th><th>Hash</th></tr></thead>
-                        <tbody><tr th:each="b : ${blocks}">
+                        <tbody><tr class="chain-row" th:each="b, st : ${blocks}" th:style="'animation-delay:' + ${st.index * 35} + 'ms'"
+                                   th:classappend="${!check.intact() and check.brokenAt() == b.indexNo} ? 'broken'">
                             <td><b th:text="'#' + ${b.indexNo}">#1</b></td>
                             <td class="small" th:text="${#strings.substring(b.stampedAt, 0, 19).replace('T', ' ')}">time</td>
                             <td th:text="${b.actor}">user</td>

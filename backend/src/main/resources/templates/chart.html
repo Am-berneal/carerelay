@@ -28,23 +28,25 @@
                 </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start">
+            <div class="split split-chart">
                 <div>
-                    <div class="grid" style="grid-template-columns:200px 1fr;gap:16px">
+                    <div class="grid split-gauge">
                         <div class="card pad" data-rise style="text-align:center">
                             <div class="small muted" style="font-weight:700;letter-spacing:.05em">NEWS2 NOW</div>
-                            <div class="gauge mt">
+                            <div class="gauge mt" title="NEWS2 runs from 0 to 20. 0-4 low, 5-6 medium, 7 or more high.">
                                 <svg width="136" height="136" viewBox="0 0 136 136">
                                     <circle class="track" cx="68" cy="68" r="52" fill="none" stroke-width="14"/>
                                     <circle class="arc" cx="68" cy="68" r="52" fill="none" stroke-width="14" stroke-linecap="round"
                                             th:attr="stroke=${gaugeColor},data-dash=${gaugeDash},data-full=${gaugeFull},stroke-dasharray=${gaugeDash} + ' ' + ${gaugeFull}"/>
                                 </svg>
                                 <div class="val"><div><b th:attr="data-count=${latest != null} ? ${latest.news2Score} : 0" th:text="${latest != null} ? ${latest.news2Score} : '-'">7</b>
-                                    <span class="small muted">of 20</span></div></div>
+                                    <span class="small muted">out of 20</span></div></div>
                             </div>
                             <div class="pill mt" th:if="${latest != null}"
                                  th:classappend="${latest.risk.name() == 'HIGH'} ? 'p-red' : (${latest.risk.name() == 'LOW'} ? 'p-green' : 'p-amber')"
                                  th:text="${latest.risk.name() == 'HIGH'} ? 'High risk' : (${latest.risk.name() == 'MEDIUM'} ? 'Medium risk' : (${latest.risk.name() == 'LOW_MEDIUM'} ? 'Low-medium risk' : 'Low risk'))">High</div>
+                            <div class="news-scale" aria-hidden="true"><i class="lo"></i><i class="me"></i><i class="hi"></i></div>
+                            <div class="news-legend small muted">0-4 low · 5-6 med · 7+ high</div>
                         </div>
                         <div class="card pad" data-rise>
                             <div class="row between"><h2>NEWS2 trend</h2><span class="small muted" th:text="'Last ' + ${chartScores.size()} + ' readings'">4 readings</span></div>

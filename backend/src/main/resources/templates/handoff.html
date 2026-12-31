@@ -22,7 +22,7 @@
                 <span class="ms" style="font-size:48px;color:#14B8A6">task_alt</span>
                 <h2 class="mt">No patients to hand over</h2><p class="sub">All your patients have been handed over and acknowledged.</p></div>
 
-            <div th:unless="${list.isEmpty()}" style="display:grid;grid-template-columns:270px 1fr 250px;gap:16px;align-items:start">
+            <div th:unless="${list.isEmpty()}" class="split split-handoff">
                 <div class="card ho-list" data-rise style="overflow:hidden">
                     <div class="pad" style="padding:14px;border-bottom:1px solid #E2E8F0">
                         <b style="color:#0F172A" th:text="'My patients (' + ${ready} + ' of ' + ${list.size()} + ' sent)'">My patients</b>
@@ -69,14 +69,14 @@
                                 <p style="margin-top:6px;color:#0F172A" th:text="${selected.summary}">Summary text</p></div>
 
                             <div class="row between mt2" style="padding-top:16px;border-top:1px solid #E2E8F0;flex-wrap:wrap;gap:12px">
-                                <div class="row">
+                                <div class="row draft-row">
                                     <button class="btn b-out" name="action" value="save"><span class="ms" style="font-size:17px">save</span>Save draft</button>
                                     <button class="btn b-out" name="action" value="summary" style="color:#6D28D9;border-color:#DDD6FE"><span class="ms" style="font-size:17px">auto_awesome</span>Summary</button>
                                     <button class="btn b-ghost" name="action" value="rebuild" title="Fill in again from the latest records"><span class="ms" style="font-size:17px">refresh</span></button>
                                 </div>
-                                <div class="row">
+                                <div class="row submit-row">
                                     <span class="small muted">Hand over to</span>
-                                    <select class="in" id="toNurse" name="toNurse" style="width:170px">
+                                    <select class="in" id="toNurse" name="toNurse" style="min-width:170px">
                                         <option th:each="n : ${nextNurses}" th:value="${n.id}" th:text="${n.fullName}" th:selected="${n.fullName == 'Priya Sharma'}">Priya Sharma</option>
                                     </select>
                                     <button class="btn b-teal lg magnet" name="action" value="submit"><span class="ms">send</span>Submit handoff</button>

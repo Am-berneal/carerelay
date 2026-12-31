@@ -15,6 +15,12 @@ import java.time.format.DateTimeFormatter;
 @Service
 public class HandoffPdfService {
 
+    private final LedgerService ledger;
+
+    public HandoffPdfService(LedgerService ledger) {
+        this.ledger = ledger;
+    }
+
     private static final Color TEAL = new Color(15, 118, 110);
     private static final DateTimeFormatter F = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm");
 
@@ -46,7 +52,7 @@ public class HandoffPdfService {
         doc.add(new Paragraph("Allergies: " + (p.hasAllergy() ? p.getAllergies() : "none known"), body));
         doc.add(new Paragraph(" "));
 
-        PdfPTable t = new PdfPTable(new float[]{1.2f, 5f});
+        PdfPTable t = new PdfPTable(new float[]{1.9f, 5f});
         t.setWidthPercentage(100);
         row(t, "S  Situation", h.getSituation(), head, body);
         row(t, "B  Background", h.getBackground(), head, body);
@@ -61,6 +67,16 @@ public class HandoffPdfService {
                 + (h.getSubmittedAt() != null ? " at " + h.getSubmittedAt().format(F) : " (not submitted)"), body));
         doc.add(new Paragraph("Received by: " + (h.getToNurse() == null ? "-" : h.getToNurse().getFullName())
                 + (h.getAcknowledgedAt() != null ? ", acknowledged at " + h.getAcknowledgedAt().format(F) : ", not acknowledged yet"), body));
+
+        // CareChain proof: anyone holding this page can later check the handoff was not changed
+        LedgerService.SealCheck seal = ledger.check(h);
+        doc.add(new Paragraph(" "));
+        if (seal.isUnsealed()) {
+            doc.add(new Paragraph("CareChain: not sealed yet (the handoff has not been submitted).", small));
+        } else {
+            doc.add(new Paragraph("CareChain: block #" + seal.block() + ", fingerprint " + LedgerService.handoffFingerprint(h)
+                    + (seal.isUnchanged() ? " - unchanged since it was sealed." : " - CHANGED after it was sealed. Check with the outgoing nurse."), small));
+        }
         doc.close();
         return out.toByteArray();
     }

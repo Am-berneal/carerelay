@@ -10,7 +10,7 @@
         <main class="content">
             <div class="head">
                 <div><h1>Medicine Round</h1><p class="sub" th:text="${shift.label} + ' shift · due window is 30 minutes before and after each time'">Morning shift</p></div>
-                <div class="card pad" style="width:380px;padding:14px 18px" data-rise>
+                <div class="card pad med-sum" style="padding:14px 18px" data-rise>
                     <div class="row between small" style="margin-bottom:8px"><b style="color:#0F172A" th:text="${given} + ' of ' + ${total} + ' doses done this shift'">12 of 19</b>
                         <b style="color:#0F766E" th:text="${percent} + '%'">63%</b></div>
                     <div class="progress"><i th:style="'width:' + ${percent} + '%'"></i></div>
@@ -42,7 +42,7 @@
         <p class="sub" id="skipWhat" style="margin:4px 0 16px">Medicine</p>
         <form id="skipForm" method="post" th:action="@{/medicines/0/skip}">
             <label>Reason (required)</label>
-            <label class="opt" th:each="r, st : ${reasons}"><input type="radio" name="reason" th:value="${r}" th:checked="${st.first}"> <span th:text="${r}">Patient refused</span></label>
+            <label class="opt" th:each="r, st : ${reasons}"><input type="radio" name="reason" th:value="${r}" required> <span th:text="${r}">Patient refused</span></label>
             <label class="mt">Note (optional)</label>
             <textarea class="in" name="note" rows="2" placeholder="For example: patient asleep, fever settled"></textarea>
             <div class="row mt"><button type="button" class="btn b-out" data-close style="flex:1">Cancel</button>

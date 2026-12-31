@@ -41,6 +41,8 @@ public class SecurityConfig {
                         antMatcher("/js/**"), antMatcher("/images/**"), antMatcher("/favicon.ico")).permitAll()
                 .requestMatchers(antMatcher("/admin/**")).hasRole("ADMIN")
                 .requestMatchers(antMatcher("/dashboard/**")).hasAnyRole("HEAD_NURSE", "ADMIN")
+                .requestMatchers(antMatcher("/handoff/*/pdf")).authenticated()        // anyone signed in can print a handoff
+                .requestMatchers(antMatcher("/handoff/**")).hasRole("NURSE")           // only nurses give and receive handoffs
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")

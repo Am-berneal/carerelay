@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="#what-it-does">What it does</a> ·
+  <a href="#what-makes-it-different">Why CareRelay</a> ·
   <a href="#screens">Screens</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -78,6 +79,26 @@ CareRelay gives every patient one live chart, scores every set of vitals with NE
 
 Every page checks the role on the server. A nurse who types `/admin` gets a 403, not just a hidden button.
 
+## What makes it different
+
+Most ward software treats the handoff as a note someone writes. CareRelay treats it as a **baton that has to be taken**.
+
+| | Paper register or chat | Typical ward software | **CareRelay** |
+| --- | --- | --- | --- |
+| Handoff | Spoken, nothing kept | A free-text note | **SBAR filled in from the chart**, nurse only checks it |
+| Who owns the patient | Unclear until someone asks | Whoever opens the note | **Nobody until the next nurse acknowledges**, then it is on record |
+| Missed handoff | Found out later, if at all | Nothing happens | **Head nurse alerted after 30 minutes** |
+| Getting worse | Seen on the next paper round | Numbers in a table | **NEWS2 worked out on save**, bed turns red, alert raised |
+| Doses | Ticked on a sheet | Marked given | **Window checked, double dosing refused**, skip needs a reason |
+| Proof later | None | An editable log | **CareChain**: any change after handover shows up in amber |
+| Needs internet AI | - | Often | **Never**. Gemini is optional, a built-in writer always works |
+
+**Our three USPs, in one line each:**
+
+1. **Acknowledged handoff.** A patient changes hands only when the next nurse signs for them, and the app chases it if nobody does.
+2. **Zero-typing SBAR.** The handoff writes itself from vitals, doses and notes already saved during the shift.
+3. **CareChain.** Every handoff is sealed with a SHA-256 fingerprint at handover and checked again when it is opened, so a quiet edit can't hide.
+
 ## Screens
 
 These are screenshots of the real app running at `localhost:8080` with the demo ward. All names are made up.
@@ -107,7 +128,7 @@ These are screenshots of the real app running at `localhost:8080` with the demo 
 
 ### Small things that make it feel alive
 
-The patient's name glides from the bed card into the chart page (cross-document View Transitions). Cards rise in one after another, numbers count up, the gauge and trend line draw themselves, critical beds carry a live ECG trace, and accepting a handoff passes a small baton across the card. All of it switches off for users who ask their system for reduced motion.
+The patient's name glides from the bed card into the chart page (cross-document View Transitions). Cards rise in one after another, numbers count up, the gauge and trend line draw themselves, critical beds carry a live ECG trace, and accepting a handoff passes a small baton across the card. A heartbeat trace runs along the sidebar on every page, like a ward monitor. On the CareChain tab the chain links snap together, the latest hash types itself out and the rows slide in; if the chain is broken, a link snaps loose and turns amber. Everything except the sidebar heartbeat switches off for users who ask their system for reduced motion.
 
 ## How it works
 
@@ -182,7 +203,7 @@ All backend code lives in the [`backend/`](backend/) folder.
 | Job | What it does | Where in the code |
 | --- | --- | --- |
 | **Who you are** | Checks email and password (BCrypt), checks the role chosen at login, locks an account after 5 wrong tries, keeps the session | `config/SecurityConfig`, `service/UserService`, `service/LoginAttempts` |
-| **What you may open** | Checks every request: `/admin` needs Admin, `/dashboard` needs Head Nurse or Admin, every other page needs a signed-in user. Only the nurse who gave a handoff can answer its question | `config/SecurityConfig`, `service/HandoffService` |
+| **What you may open** | Checks every request: `/admin` needs Admin, `/dashboard` needs Head Nurse or Admin, the handoff pages need Nurse, every other page needs a signed-in user. Only the nurse who gave a handoff can answer its question | `config/SecurityConfig`, `service/HandoffService` |
 | **Ward rules** | NEWS2 score and risk, dose window, handoff timing, shifts, SBAR text | `core/` (plain Java, no Spring) |
 | **Business steps** | Save vitals, give or skip a dose, prepare, submit, question and acknowledge a handoff, resolve an alert | `service/` |
 | **Safe saving** | Each step runs in one database transaction; a dose row is locked while it is marked so two nurses can't give it twice | `service/DoseService`, `repository/DoseRepository` |
@@ -237,13 +258,13 @@ All pages are server-rendered. Every form is a normal `POST` with a CSRF token, 
 | GET | `/medicines` | Medicine round: overdue, due, upcoming | All roles |
 | POST | `/medicines/{id}/give` | Mark a dose given (row locked) | All roles |
 | POST | `/medicines/{id}/skip` | Skip a dose with a reason | All roles |
-| GET | `/handoff` | Outgoing nurse's handoffs, SBAR filled in | Signed in (in the menu for nurses) |
-| POST | `/handoff/{id}/save` | Save the SBAR; with `action` = `summary`, `rebuild` or `submit` | Signed in (in the menu for nurses) |
-| POST | `/handoff/{id}/answer` | Answer the next nurse's question | Signed in (in the menu for nurses) |
-| GET | `/handoff/incoming` | Incoming nurse's list, critical first | Signed in (in the menu for nurses) |
-| POST | `/handoff/{id}/ack` | Acknowledge a patient, become the nurse in charge | Signed in (in the menu for nurses) |
-| POST | `/handoff/{id}/ask` | Send a question back before accepting | Signed in (in the menu for nurses) |
-| GET | `/handoff/{id}/pdf` | Download the handoff as PDF | Signed in |
+| GET | `/handoff` | Outgoing nurse's handoffs, SBAR filled in | Nurse |
+| POST | `/handoff/{id}/save` | Save the SBAR; with `action` = `summary`, `rebuild` or `submit` | Nurse |
+| POST | `/handoff/{id}/answer` | Answer the next nurse's question | Nurse |
+| GET | `/handoff/incoming` | Incoming nurse's list, critical first | Nurse |
+| POST | `/handoff/{id}/ack` | Acknowledge a patient, become the nurse in charge | Nurse |
+| POST | `/handoff/{id}/ask` | Send a question back before accepting | Nurse |
+| GET | `/handoff/{id}/pdf` | Download the handoff as PDF, with its CareChain proof printed at the bottom | Signed in |
 | GET | `/alerts` | Open alerts | All roles |
 | POST | `/alerts/{id}/resolve` | Mark an alert resolved | All roles |
 | GET | `/dashboard` | Head nurse dashboard with charts | Head Nurse, Admin |
@@ -283,6 +304,7 @@ flowchart LR
 | A handoff's text is changed after it was handed over | The incoming nurse sees *"Changed after it was handed over. Ask the outgoing nurse before accepting."* instead of the green seal |
 | An audit entry is edited or deleted | Admin → CareChain says *"Chain broken at block #8: audit entry #4 was edited after it was written"* |
 | A block is edited, deleted or re-hashed | The chain check names the first broken block |
+| A printed handoff is compared later | The PDF carries the block number and fingerprint, so the paper copy can be checked against the chain |
 
 <table>
   <tr>
@@ -307,9 +329,45 @@ What we measured on the finished app:
 | Audit entry edited in the database | Caught: chain check names the broken block |
 | Wrong vitals (SpO2 120, temperature 98.6, empty fields) | Caught with a message under each field, nothing saved |
 | Same dose marked by two nurses | Second one refused with the name of who gave it |
-| Nurse opening `/admin` or `/dashboard` | Blocked with a 403 |
+| Nurse opening `/admin` or `/dashboard`; doctor or admin opening `/handoff` | Blocked with a 403 |
 | Gemini key removed | Summary still made by the built-in writer |
 | Fresh start | Demo ward of 12 beds and 11 patients loaded every time |
+| Printed handoff PDF | Opens for every signed-in role and carries the CareChain block and fingerprint |
+| Skip a dose without a reason | Not allowed: a reason must be picked |
+
+### Every page, every role, every screen size
+
+We opened every page as each of the five demo users at three screen sizes and looked for anything spilling off the screen, cut-off buttons and server errors.
+
+| Screen | Width | Pages checked | Result |
+| --- | --- | --- | --- |
+| Laptop | 1366 px | All pages × 5 users | Clean |
+| Tablet | 768 px | All pages × 5 users | Clean, sidebar becomes an icon bar |
+| Phone | 390 px | All pages × 5 users | Clean, panels stack, tables scroll on their own |
+
+### Every action, clicked through
+
+| Action | What we checked | Result |
+| --- | --- | --- |
+| Save vitals | Bad values rejected, good values saved, NEWS2 updated | Pass |
+| Give a dose | Count of due doses drops, toast shown | Pass |
+| Skip a dose | Reason required, logged | Pass |
+| Build summary | SBAR filled in from the chart | Pass |
+| Submit handoff | "Ramesh Kumar handed over to Priya Sharma" | Pass |
+| Acknowledge | "You are now looking after Sunita Devi", signed on CareChain | Pass |
+| Resolve alert | Alert closes, audit entry written | Pass |
+| Search, logout, missing patient | Works, and a friendly 404 page | Pass |
+
+### What we fixed after testing
+
+| Found | Fixed |
+| --- | --- |
+| Pages spilled sideways on phones and tablets | Full small-screen layout |
+| Handoff pages could be opened by non-nurses by typing the address | Handoff pages are nurse-only |
+| "Recommendation" broke across two lines in the PDF | Wider label column |
+| A skip reason was ticked by default | Nurse must pick one |
+| Buttons cut off on small screens | They wrap instead |
+
 
 Sample output of the SBAR builder, straight from the tests:
 
@@ -441,5 +499,4 @@ Before and after building, we checked what nurses actually complain about and wh
 
 Copyright (c) 2026 Amberneal Singh and Ishaan Garg. All rights reserved.
 
-This code is public so our teachers and evaluators at TIET can review it. It is a course project, not open source, and no licence to reuse it is granted. Libraries it uses keep their own licences.(Hibernate), Spring Security (BCrypt),
-Thymeleaf, H2 / MySQL, OpenPDF, JUnit 5, Maven, Docker.
+This code is public so our teachers and evaluators at TIET can review it. It is a course project, not open source, and no licence to reuse it is granted. Libraries it uses keep their own licences.

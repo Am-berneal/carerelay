@@ -19,17 +19,17 @@
         <span><b>Care<span>Relay</span></b><small>Ward 3B · Station 04</small></span>
     </a>
     <nav class="nav">
-        <a th:href="@{/}" th:classappend="${active == 'board'} ? 'on'"><span class="ms">grid_view</span>Ward Board</a>
-        <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'on'"><span class="ms">groups</span>Patients</a>
-        <a th:href="@{/medicines}" th:classappend="${active == 'medicines'} ? 'on'"><span class="ms">medication</span>Medicine Round
+        <a th:href="@{/}" title="Ward Board" th:classappend="${active == 'board'} ? 'on'"><span class="ms">grid_view</span><span class="t">Ward Board</span></a>
+        <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'on'"><span class="ms">groups</span><span class="t">Patients</span></a>
+        <a th:href="@{/medicines}" th:classappend="${active == 'medicines'} ? 'on'"><span class="ms">medication</span><span class="t">Medicine Round</span>
             <span class="badge" th:if="${dueCount != null and dueCount > 0}" th:text="${dueCount}">4</span></a>
-        <a sec:authorize="hasRole('NURSE')" th:href="@{/handoff}" th:classappend="${active == 'handoff'} ? 'on'"><span class="ms">sync_alt</span>Shift Handoff</a>
-        <a sec:authorize="hasRole('NURSE')" th:href="@{/handoff/incoming}" th:classappend="${active == 'incoming'} ? 'on'"><span class="ms">move_to_inbox</span>Incoming
+        <a sec:authorize="hasRole('NURSE')" th:href="@{/handoff}" th:classappend="${active == 'handoff'} ? 'on'"><span class="ms">sync_alt</span><span class="t">Shift Handoff</span></a>
+        <a sec:authorize="hasRole('NURSE')" th:href="@{/handoff/incoming}" th:classappend="${active == 'incoming'} ? 'on'"><span class="ms">move_to_inbox</span><span class="t">Incoming</span>
             <span class="badge" th:if="${incomingCount != null and incomingCount > 0}" th:text="${incomingCount}">2</span></a>
-        <a th:href="@{/alerts}" th:classappend="${active == 'alerts'} ? 'on'"><span class="ms">notifications_active</span>Alerts
+        <a th:href="@{/alerts}" th:classappend="${active == 'alerts'} ? 'on'"><span class="ms">notifications_active</span><span class="t">Alerts</span>
             <span class="badge" th:if="${openAlerts != null and openAlerts > 0}" th:text="${openAlerts}">3</span></a>
-        <a sec:authorize="hasAnyRole('HEAD_NURSE','ADMIN')" th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'on'"><span class="ms">monitoring</span>Ward Dashboard</a>
-        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:classappend="${active == 'admin'} ? 'on'"><span class="ms">admin_panel_settings</span>Admin</a>
+        <a sec:authorize="hasAnyRole('HEAD_NURSE','ADMIN')" th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'on'"><span class="ms">monitoring</span><span class="t">Ward Dashboard</span></a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:classappend="${active == 'admin'} ? 'on'"><span class="ms">admin_panel_settings</span><span class="t">Admin</span></a>
     </nav>
     <div class="side-foot">
         <b th:text="${shift != null} ? ${shift.label} + ' shift' : ''">Morning shift</b>
