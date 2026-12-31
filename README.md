@@ -13,6 +13,26 @@
 </p>
 
 <p align="center">
+  <a href="#repository"><img src="https://img.shields.io/badge/release-v1.0.0-0F766E?style=flat" alt="release v1.0.0"></a>
+  <a href="#results"><img src="https://img.shields.io/badge/tests-16%2F16%20passing-2EA44F?style=flat&logo=junit5&logoColor=white" alt="tests 16 of 16 passing"></a>
+  <a href="https://openjdk.org/projects/jdk/17/"><img src="https://img.shields.io/badge/Java-17-E76F00?style=flat&logo=openjdk&logoColor=white" alt="Java 17"></a>
+  <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?style=flat&logo=springboot&logoColor=white" alt="Spring Boot 3.3.5"></a>
+  <a href="#licence"><img src="https://img.shields.io/badge/licence-all%20rights%20reserved-555555?style=flat" alt="licence: all rights reserved"></a>
+  <a href="https://github.com/Am-berneal/carerelay/commits/main"><img src="https://img.shields.io/github/last-commit/Am-berneal/carerelay?style=flat&color=0F766E" alt="last commit"></a>
+  <br>
+  <a href="https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/"><img src="https://img.shields.io/badge/NEWS2-RCP%202017-DC2626?style=flat" alt="NEWS2 RCP 2017"></a>
+  <a href="#what-it-does"><img src="https://img.shields.io/badge/handoff-SBAR%20%2B%20acknowledge-F97316?style=flat" alt="SBAR handoff with acknowledgement"></a>
+  <a href="#carechain-blockchain-for-the-handoff"><img src="https://img.shields.io/badge/CareChain-SHA--256%20sealed-0B4F4A?style=flat&logo=letsencrypt&logoColor=white" alt="CareChain SHA-256 sealed"></a>
+  <a href="#every-page-every-role-every-screen-size"><img src="https://img.shields.io/badge/screens-laptop%20%7C%20tablet%20%7C%20phone-0F766E?style=flat" alt="works on laptop, tablet and phone"></a>
+  <a href="#what-we-state-openly"><img src="https://img.shields.io/badge/status-prototype-F59E0B?style=flat" alt="status: prototype"></a>
+  <a href="https://www.thapar.edu"><img src="https://img.shields.io/badge/course-UCS553%20%C2%B7%20TIET-8B1E3F?style=flat" alt="course UCS553 at TIET"></a>
+</p>
+
+<p align="center">
+  <a href="https://render.com/deploy?repo=https://github.com/Am-berneal/carerelay"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="28"></a>
+</p>
+
+<p align="center">
   <a href="#the-problem">The problem</a> ·
   <a href="#the-idea">The idea</a> ·
   <a href="#what-it-does">What it does</a> ·
