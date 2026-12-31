@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Incoming Handoff')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('incoming')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="head">
+                <div><h1>Incoming Handoff</h1>
+                    <p class="sub" th:if="${fromNurse != null}" th:text="'From ' + ${fromNurse.fullName} + ' · submitted ' + ${#temporals.format(submittedAt, 'HH:mm')} + ' · read each patient, then acknowledge'">From Anjali</p></div>
+                <div class="row" th:unless="${list.isEmpty()}">
+                    <div class="ring" th:style="'--p:' + ${acked * 100 / list.size()}"><span th:text="${acked} + '/' + ${list.size()}">4/6</span></div>
+                    <div><b style="color:#0F172A">Acknowledged</b><div class="small muted" th:text="${list.size() - acked} + ' still waiting'">2 waiting</div></div>
+                </div>
+            </div>
+
+            <div th:if="${list.isEmpty()}" class="card pad" style="text-align:center;padding:50px" data-rise>
+                <span class="ms" style="font-size:48px;color:#14B8A6">inbox</span>
+                <h2 class="mt">No handoff for you yet</h2><p class="sub">When the outgoing nurse submits, patients will appear here.</p></div>
+
+            <th:block th:each="h : ${list}">
+                <div class="card in-card" data-rise th:if="${h.status.name() != 'ACKNOWLEDGED'}" th:classappend="${h.critical} ? 'critical'">
+                    <div class="row between">
+                        <div class="row"><span class="av" th:classappend="${h.critical} ? 'coral'" th:text="${h.patient.bedNo}">7</span>
+                            <div><b style="font-size:16px;color:#0F172A" th:text="${h.patient.name}">Ramesh Kumar</b>
+                                <div class="small muted" th:text="${h.patient.age} + ' ' + ${h.patient.gender} + ' · Bed ' + ${h.patient.bedNo} + ' · ' + ${h.patient.diagnosis}">64 M</div></div></div>
+                        <span class="pill" th:classappend="${h.status.name() == 'QUERIED'} ? 'p-violet' : 'p-amber'"
+                              th:text="${h.status.name() == 'QUERIED'} ? 'Question sent' : 'Waiting'">Waiting</span>
+                    </div>
+                    <div class="seal" th:with="sc=${seals[h.id]}" th:if="${seals[h.id] != null}"
+                         th:classappend="${sc.isChanged()} ? 'seal-warn' : (${sc.isUnsealed()} ? 'seal-none' : '')">
+                        <span class="ms" th:text="${sc.isChanged()} ? 'gpp_maybe' : (${sc.isUnsealed()} ? 'link_off' : 'verified')">verified</span>
+                        <span th:if="${sc.isUnchanged()}" th:text="'Sealed on CareChain, block #' + ${sc.block()} + ' · ' + ${sc.shortHash()} + ' · unchanged since it was handed over'">Sealed</span>
+                        <span th:if="${sc.isChanged()}" th:text="'Changed after it was handed over (sealed in block #' + ${sc.block()} + '). Ask ' + ${h.fromNurse.fullName} + ' before accepting.'">Changed</span>
+                        <span th:if="${sc.isUnsealed()}">Not sealed on CareChain yet</span>
+                    </div>
+                    <div class="crit-note" th:if="${h.critical}"><span class="ms">emergency</span><span th:text="${h.criticalNote}">Critical</span></div>
+                    <div class="sbar-line"><b>S</b><span th:text="${h.situation}">S</span></div>
+                    <div class="sbar-line"><b>B</b><span th:text="${h.background}">B</span></div>
+                    <div class="sbar-line"><b>A</b><span th:text="${h.assessment}">A</span></div>
+                    <div class="sbar-line"><b>R</b><span th:text="${h.recommendation}">R</span></div>
+                    <div class="summary-box mt" th:if="${h.summary != null}" style="padding:10px 12px">
+                        <span class="small" style="color:#6D28D9;font-weight:700"><span class="ms" style="font-size:15px;vertical-align:-3px">auto_awesome</span> Summary</span>
+                        <div th:text="${h.summary}">summary</div></div>
+                    <div class="row mt" style="flex-wrap:wrap;gap:6px" th:unless="${h.pendingList.isEmpty()}">
+                        <span class="pill p-coral" th:each="t : ${h.pendingList}"><span class="ms" style="font-size:14px">pending_actions</span><span th:text="${t}">task</span></span></div>
+                    <div class="note mt" th:if="${h.question != null}"><span class="ms">forum</span>
+                        <div><b>You asked:</b> <span th:text="${h.question}">q</span>
+                            <div th:if="${h.answer != null}"><b th:text="${h.fromNurse.fullName} + ':'">Anjali:</b> <span th:text="${h.answer}">a</span></div>
+                            <div th:if="${h.answer == null}" class="small">Waiting for an answer...</div></div></div>
+                    <div class="row mt" style="justify-content:flex-end">
+                        <button type="button" class="btn b-out" th:attr="data-ask='ask-' + ${h.id}"><span class="ms" style="font-size:17px">forum</span>Ask a question</button>
+                        <form class="ack-form" method="post" th:action="@{/handoff/{id}/ack(id=${h.id})}">
+                            <button class="btn b-teal magnet" th:disabled="${h.status.name() == 'QUERIED'}"><span class="ms" style="font-size:17px">verified</span>Acknowledge</button></form>
+                    </div>
+                    <form th:id="'ask-' + ${h.id}" class="hide mt" method="post" th:action="@{/handoff/{id}/ask(id=${h.id})}">
+                        <textarea class="in" name="question" rows="2" placeholder="For example: was the 12:00 paracetamol given later?"></textarea>
+                        <div class="row mt" style="justify-content:flex-end"><button class="btn b-coral sm">Send question</button></div>
+                    </form>
+                </div>
+            </th:block>
+
+            <th:block th:each="h : ${list}">
+                <div class="card in-card done" data-rise th:if="${h.status.name() == 'ACKNOWLEDGED'}" style="padding:14px 20px">
+                    <div class="row between">
+                        <div class="row"><span class="av" style="width:32px;height:32px;font-size:12px" th:text="${h.patient.bedNo}">3</span>
+                            <b th:text="${h.patient.name}">Mohd. Irfan</b><span class="small muted" th:text="${h.patient.diagnosis}">COPD</span></div>
+                        <span class="pill p-green" th:classappend="${ackId != null and ackId == h.id} ? 'stamp'"><span class="ms" style="font-size:15px">check_circle</span>
+                            <span th:text="'Acknowledged ' + ${#temporals.format(h.acknowledgedAt, 'HH:mm')}">Acknowledged</span></span>
+                    </div>
+                    <div class="seal" style="margin-top:8px" th:with="sc=${seals[h.id]}" th:if="${seals[h.id] != null and !seals[h.id].isUnsealed()}"
+                         th:classappend="${sc.isChanged()} ? 'seal-warn'">
+                        <span class="ms" th:text="${sc.isChanged()} ? 'gpp_maybe' : 'verified'">verified</span>
+                        <span th:text="${sc.isChanged()} ? 'Changed after it was signed for (block #' + ${sc.block()} + ')' : 'Signed for on CareChain, block #' + ${sc.block()} + ' · ' + ${sc.shortHash()}">Signed</span>
+                    </div>
+                </div>
+            </th:block>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>

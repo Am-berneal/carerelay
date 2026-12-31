@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/main/resources/static/images/logo-full.png" alt="CareRelay logo" width="320">
+  <img src="backend/src/main/resources/static/images/logo-full.png" alt="CareRelay logo" width="320">
 </p>
 
 <h1 align="center">CareRelay</h1>
@@ -16,9 +16,11 @@
   <a href="#how-it-works">How it works</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#backend">Backend</a> ·
+  <a href="#carechain-blockchain-for-the-handoff">CareChain</a> ·
   <a href="#results">Results</a> ·
   <a href="#run-it-yourself">Run it</a> ·
-  <a href="#deploy-it">Deploy</a>
+  <a href="#deploy-it">Deploy</a> ·
+  <a href="#research">Research</a>
 </p>
 
 <p align="center">
@@ -28,7 +30,7 @@
 Built for **UCS553 Enterprise Web Application** at Thapar Institute of Engineering and Technology, Patiala.
 Team: **Amberneal Singh** (1024030617) and **Ishaan Garg** (1024030604), subgroup 3C44. Guide: **Vikramjit Singh Bhathal**, Assistant Professor, CSED.
 
-**Status, in one line.** The full application is built and runs with one command: login with four roles, ward board, patient chart with NEWS2, medicine round, SBAR handoff with acknowledgement, alerts, dashboard and audit log. It runs on demo ward data and has not been used in a real hospital. Everything below that is not built is marked so.
+**Status, in one line.** The full application is built and runs with one command: login with four roles, ward board, patient chart with NEWS2, medicine round, SBAR handoff with acknowledgement, alerts, dashboard, audit log and CareChain, a hash-chained record that catches any change made behind the app's back. It runs on demo ward data and has not been used in a real hospital. Everything below that is not built is marked so.
 
 ---
 
@@ -63,6 +65,7 @@ CareRelay gives every patient one live chart, scores every set of vitals with NE
 | **Alerts** | Nurses, head nurse | High score, overdue dose, late handoff. Raised on save and by a job every 60 seconds. | Built |
 | **Dashboard** | Head nurse | Handoffs on time, missed doses by shift, patients by risk, today's handoffs with late ones in amber. | Built |
 | **Admin and audit** | Admin | Staff, beds, and a log of every action: who did it, on which record, when. | Built |
+| **CareChain** | Everyone | Every action and every handoff is chained with SHA-256 hashes. A handoff changed after it was handed over, or an audit entry edited in the database, is caught and shown. | Built |
 
 ### Four roles, one shared record
 
@@ -145,7 +148,9 @@ flowchart TB
     S --> C[8 controllers + Thymeleaf pages]
     C --> SV[Service layer<br>NEWS2 · doses · handoff · alerts · audit]
     SV --> CORE[core: plain Java rules]
-    SV --> R[Spring Data JPA<br>7 repositories]
+    SV --> L[LedgerService<br>CareChain blocks]
+    L --> R
+    SV --> R[Spring Data JPA<br>8 repositories]
     R --> DB[(MySQL<br>H2 in memory for the demo)]
     J[AlertJobs<br>every 60 s] --> SV
     SV -. optional .-> G[Gemini API<br>shift summary]
@@ -158,8 +163,8 @@ flowchart TB
 | **Security** | Spring Security with BCrypt, role checks on every URL, role match at login, account lock after 5 tries, remember me. |
 | **Web** | 8 controllers and a `@ControllerAdvice` that gives every page the shift, the clock and badge counts, and friendly error pages. |
 | **Services** | Ward rules, the medicine round, the handoff workflow, alerts, audit log, PDF and summary. |
-| **Core** | `News2Calculator`, `Vitals`, `DoseWindow`, `HandoffRules`, `Shift`, `SbarBuilder`, `SummaryWriter`, `ChartMath`. Plain Java. |
-| **Data** | 7 tables through Spring Data JPA: `users`, `patients`, `vitals`, `doses`, `handoffs`, `alerts`, `audit_log`. |
+| **Core** | `News2Calculator`, `Vitals`, `DoseWindow`, `HandoffRules`, `Shift`, `SbarBuilder`, `SummaryWriter`, `ChartMath`, `HashChain`. Plain Java. |
+| **Data** | 8 tables through Spring Data JPA: `users`, `patients`, `vitals`, `doses`, `handoffs`, `alerts`, `audit_log`, `care_chain`. |
 | **Jobs** | `AlertJobs` runs every 60 seconds: overdue doses, missed doses, late handoffs. |
 
 ### The summary is optional, never required
@@ -167,6 +172,8 @@ flowchart TB
 The Summary button calls the Gemini API if `GEMINI_API_KEY` is set. If there is no key, or the call fails, `SummaryWriter` builds the summary in Java from the same records. The handoff never waits on an outside service.
 
 ## Backend
+
+All backend code lives in the [`backend/`](backend/) folder.
 
 **Its role, in one line:** the backend is the part that decides. The browser only shows pages and sends forms. Every rule (the NEWS2 score, when a dose is due, when a handoff is late), every permission check, every save to the database and every alert happens on the server, in Java. A nurse can't skip a rule by changing something in the browser, because the browser never makes the decision.
 
@@ -179,7 +186,8 @@ The Summary button calls the Gemini API if `GEMINI_API_KEY` is set. If there is 
 | **Ward rules** | NEWS2 score and risk, dose window, handoff timing, shifts, SBAR text | `core/` (plain Java, no Spring) |
 | **Business steps** | Save vitals, give or skip a dose, prepare, submit, question and acknowledge a handoff, resolve an alert | `service/` |
 | **Safe saving** | Each step runs in one database transaction; a dose row is locked while it is marked so two nurses can't give it twice | `service/DoseService`, `repository/DoseRepository` |
-| **Data** | 7 tables through Spring Data JPA: users, patients, vitals, doses, handoffs, alerts, audit_log | `model/`, `repository/` |
+| **Data** | 8 tables through Spring Data JPA: users, patients, vitals, doses, handoffs, alerts, audit_log, care_chain | `model/`, `repository/` |
+| **Tamper evidence** | Chains every audit entry and every handoff seal into CareChain, and checks the whole chain on demand | `core/HashChain`, `service/LedgerService` |
 | **Watching the clock** | A job every 60 seconds raises overdue-dose alerts, marks doses missed after 4 hours and flags handoffs not acknowledged in 30 minutes | `scheduler/AlertJobs` |
 | **Records** | Writes every action to the audit log; builds the handoff PDF | `service/AuditService`, `service/HandoffPdfService` |
 | **Summary** | Calls the Gemini API if a key is set, otherwise writes the summary itself | `service/AiSummaryService`, `core/SummaryWriter` |
@@ -240,10 +248,52 @@ All pages are server-rendered. Every form is a normal `POST` with a CSRF token, 
 | POST | `/alerts/{id}/resolve` | Mark an alert resolved | All roles |
 | GET | `/dashboard` | Head nurse dashboard with charts | Head Nurse, Admin |
 | GET | `/admin` | Staff, beds and audit log | Admin |
+| GET | `/admin?tab=chain` | CareChain: checks every block and every audit entry, shows the latest hash | Admin |
 
 ### Why the backend renders the pages
 
 We chose server-rendered pages (Thymeleaf) over a separate front end with a JSON API. The whole app is one Java project, one build and one deploy, the role checks and the data sit on the same server, and pages load fast on old ward computers because there is no big JavaScript bundle. The small `motion.js` only adds animations; nothing breaks if it doesn't load.
+
+## CareChain: blockchain for the handoff
+
+**The problem it solves.** The biggest fear with digital records is that something changes and nobody notices. In real systems, notes have disappeared, corrected vitals have been overwritten, and after an incident nobody can prove what was actually handed over (see [Research](#research)). A normal audit log doesn't fix this, because anyone with database access can edit the log too.
+
+**The idea.** CareChain borrows the one part of blockchain that matters here: **every record is chained to the one before it by a SHA-256 hash.** Change any old record and every link after it breaks. There is no cryptocurrency, no mining and no outside network: one hospital server keeps the chain, so it is fast and free.
+
+```mermaid
+flowchart LR
+    G["Genesis<br>000…000"] --> B1["Block #1<br>Handoff #7 sealed<br>prev: 000…<br>hash: ab52…"]
+    B1 --> B2["Block #2<br>Handoff #8 sealed<br>prev: ab52…<br>hash: e4ef…"]
+    B2 --> B3["Block #3<br>Vitals recorded<br>prev: e4ef…<br>hash: f290…"]
+    B3 --> B4["Block #4<br>Handoff #7 received<br>prev: f290…<br>hash: 0fa3…"]
+```
+
+**What gets a block**
+
+| When | Block | What its hash covers |
+| --- | --- | --- |
+| Any audited action (vitals, dose given or skipped, alert resolved, question, answer) | One block per audit entry | Every column of the audit row |
+| Outgoing nurse submits a handoff | `HANDOFF_SEALED` | Patient, shift, both nurses, all four SBAR parts, summary, pending tasks, critical flag |
+| Incoming nurse acknowledges | `HANDOFF_RECEIVED` | The same text again, so both nurses have signed for exactly the same handoff |
+
+**What it catches** (tested on the running app by editing the database directly):
+
+| Tampering | What CareRelay shows |
+| --- | --- |
+| A handoff's text is changed after it was handed over | The incoming nurse sees *"Changed after it was handed over. Ask the outgoing nurse before accepting."* instead of the green seal |
+| An audit entry is edited or deleted | Admin → CareChain says *"Chain broken at block #8: audit entry #4 was edited after it was written"* |
+| A block is edited, deleted or re-hashed | The chain check names the first broken block |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/s15_seal_warning.png" alt="Incoming handoff with a CareChain warning"><br><b>Seal check.</b> Bed 3 was edited in the database after handover, so it shows a warning; Bed 4 shows its green seal.</td>
+    <td width="50%"><img src="docs/screenshots/s14_carechain.png" alt="CareChain admin tab"><br><b>Chain check.</b> After an audit row was edited, the admin sees exactly which block broke.</td>
+  </tr>
+</table>
+
+**Its honest limit.** Someone with full database access could rewrite the *whole* chain from the start. That is why the CareChain tab shows the latest hash: write it down or print it at the end of each day, and a rewritten chain will no longer end in it. Sending that hash to a public timestamping service each day would close the gap completely; that is future work.
+
+The chain logic is plain Java in [`HashChain.java`](backend/src/main/java/com/carerelay/core/HashChain.java) with 6 JUnit tests; [`LedgerService.java`](backend/src/main/java/com/carerelay/service/LedgerService.java) connects it to the app.
 
 ## Results
 
@@ -251,7 +301,10 @@ What we measured on the finished app:
 
 | Check | Result |
 | --- | --- |
-| JUnit tests on the core rules (NEWS2, dose window, handoff timing, shifts, wrong input, SBAR) | **10 of 10 pass**, 29 checks |
+| JUnit tests on the ward rules (NEWS2, dose window, handoff timing, shifts, wrong input, SBAR) | **10 of 10 pass** |
+| JUnit tests on CareChain (linking, edits, re-hashing, deletion, fingerprints) | **6 of 6 pass** |
+| Handoff text edited in the database after handover | Caught: warning shown to the incoming nurse |
+| Audit entry edited in the database | Caught: chain check names the broken block |
 | Wrong vitals (SpO2 120, temperature 98.6, empty fields) | Caught with a message under each field, nothing saved |
 | Same dose marked by two nurses | Second one refused with the name of who gave it |
 | Nurse opening `/admin` or `/dashboard` | Blocked with a 403 |
@@ -274,6 +327,7 @@ R: Recheck SpO2 at 14:30.
 - **Patients and medicine schedules come from the demo data.** Screens to admit a patient or for a doctor to add orders are not built yet.
 - **One ward.** The demo has Ward 3B with 12 beds.
 - **No speed or load numbers.** We have not load-tested it, so we don't quote any.
+- **CareChain runs on one server.** It proves records weren't changed after the fact, but someone with full database access could rebuild the whole chain; comparing with a printed daily hash catches that.
 - **The free hosting sleeps.** On Render's free plan the first page after a quiet spell takes about a minute.
 
 ## Run it yourself
@@ -282,7 +336,7 @@ Needs **Java 17 or newer** and **Maven**.
 
 ```bash
 git clone https://github.com/Am-berneal/carerelay.git
-cd carerelay
+cd carerelay/backend
 mvn spring-boot:run
 ```
 
@@ -294,7 +348,7 @@ Open **http://localhost:8080**. Every account uses the password **care123**:
 | `priya@carerelay.in` | Nurse | Receive and acknowledge the handoff |
 | `kuldeep@carerelay.in` | Head Nurse | Dashboard and alerts |
 | `mehta@carerelay.in` | Doctor | Charts and high score alerts |
-| `admin@carerelay.in` | Admin | Staff, beds and audit log |
+| `admin@carerelay.in` | Admin | Staff, beds, audit log and CareChain |
 
 Run the tests:
 
@@ -318,7 +372,7 @@ export GEMINI_API_KEY=your-key        # Windows PowerShell: $env:GEMINI_API_KEY=
 
 ## Deploy it
 
-The repository is ready to host on Render with the `Dockerfile` and `render.yaml` it already has:
+The repository is ready to host on Render: `render.yaml` points Render at `backend/Dockerfile`.
 
 1. Sign in to [render.com](https://render.com) with GitHub.
 2. Choose **New → Blueprint**, pick this repository and click **Apply**.
@@ -326,6 +380,14 @@ The repository is ready to host on Render with the `Dockerfile` and `render.yaml
 4. Optional: under **Environment**, add `GEMINI_API_KEY` for Gemini summaries.
 
 On the free plan the app sleeps after 15 minutes without visitors, so the first page after that takes about a minute. The demo data resets on every restart.
+
+## Research
+
+Before and after building, we checked what nurses actually complain about and what similar open-source projects are working on. Full notes and sources: [`docs/RESEARCH.md`](docs/RESEARCH.md).
+
+- **Top nurse complaints (last year):** charting the same thing twice, screens out of step with the shift, too many pop-up alerts, data silently dropped or overwritten, and no real handoff tool. CareRelay answers all but data from other hospitals (FHIR, future work).
+- **Open-source issues:** of 7 open issues we found in similar projects, 4 were fixed during December 2026; checking a given dose against the order (CARE) is still open.
+- **CARE's roadmap** plans a handover chart and a NEWS2 calculator but its recent code work is elsewhere; CareRelay already has both.
 
 ## Tech stack
 
@@ -336,6 +398,7 @@ On the free plan the app sleeps after 15 minutes without visitors, so the first 
 | Security | Spring Security, BCrypt |
 | Data | Spring Data JPA, Hibernate, MySQL 8, H2 |
 | Pages | Thymeleaf, HTML, CSS, a little JavaScript; charts drawn as SVG from Java |
+| Tamper evidence | CareChain: SHA-256 hash chain in plain Java (`java.security.MessageDigest`) |
 | Other | OpenPDF, Gemini API (optional), Spring `@Scheduled` |
 | Testing | JUnit 5 |
 | Build and hosting | Maven, Docker, Render |
@@ -344,19 +407,19 @@ On the free plan the app sleeps after 15 minutes without visitors, so the first 
 
 | Path | What's there |
 | --- | --- |
-| `src/main/java/com/carerelay/` | The backend: see [Backend](#backend) for what each package does |
-| `src/main/java/com/carerelay/core/` | The ward rules in plain Java: NEWS2, dose window, handoff timing, shifts, SBAR |
-| `src/main/java/com/carerelay/model/` | 7 entity classes and 5 enums |
-| `src/main/java/com/carerelay/repository/` | 7 Spring Data repositories, including the locked dose query |
-| `src/main/java/com/carerelay/service/` | Business logic, alerts, audit, PDF, summary, exceptions |
-| `src/main/java/com/carerelay/web/` | 8 controllers and the global advice |
-| `src/main/java/com/carerelay/scheduler/` | `AlertJobs`, every 60 seconds |
-| `src/main/java/com/carerelay/config/` | Security, password encoder, demo ward data |
-| `src/main/resources/templates/` | Thymeleaf pages |
-| `src/main/resources/static/` | `app.css`, `motion.js`, logo |
-| `src/test/java/` | `CoreRulesTest` |
+| `backend/` | The Spring Boot app: all Java code, pages, `pom.xml` and `Dockerfile`. See [`backend/README.md`](backend/README.md) |
+| `backend/src/main/java/com/carerelay/core/` | Ward rules in plain Java, and `HashChain` for CareChain |
+| `backend/src/main/java/com/carerelay/model/` | 8 entity classes (including `LedgerBlock`) and 5 enums |
+| `backend/src/main/java/com/carerelay/repository/` | 8 Spring Data repositories, including the locked dose query |
+| `backend/src/main/java/com/carerelay/service/` | Business logic, alerts, audit, `LedgerService`, PDF, summary, exceptions |
+| `backend/src/main/java/com/carerelay/web/` | 8 controllers and the global advice |
+| `backend/src/main/java/com/carerelay/scheduler/` | `AlertJobs`, every 60 seconds |
+| `backend/src/main/java/com/carerelay/config/` | Security, password encoder, demo ward data |
+| `backend/src/main/resources/` | Thymeleaf pages, `app.css`, `motion.js`, logo, settings |
+| `backend/src/test/java/` | `CoreRulesTest`, `HashChainTest` |
+| `docs/RESEARCH.md` | What nurses complain about, related open-source issues, CARE's roadmap |
 | `docs/screenshots/` | The screenshots used in this README |
-| `Dockerfile`, `render.yaml` | Hosting |
+| `render.yaml` | Render hosting, pointed at `backend/` |
 
 ## Future scope
 
@@ -366,6 +429,7 @@ On the free plan the app sleeps after 15 minutes without visitors, so the first 
 - Admission, transfer and doctor orders from screens
 - Link with a hospital's main system using the FHIR standard
 - Handoffs between departments, for example ICU to ward
+- Send the daily CareChain hash to a public timestamping service, so even a full rewrite of the chain is caught
 
 ## References
 

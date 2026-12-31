@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: side('admin')}"></aside>
+    <div class="main">
+        <header th:replace="~{fragments/layout :: top}"></header>
+        <div th:replace="~{fragments/layout :: toasts}"></div>
+        <main class="content">
+            <div class="head"><div><h1>Admin</h1><p class="sub">Staff, beds, the audit log and CareChain for Ward 3B</p></div></div>
+            <div class="tabs">
+                <a th:href="@{/admin(tab='staff')}" th:classappend="${tab == 'staff'} ? 'on'">Staff</a>
+                <a th:href="@{/admin(tab='beds')}" th:classappend="${tab == 'beds'} ? 'on'">Wards and beds</a>
+                <a th:href="@{/admin(tab='audit')}" th:classappend="${tab == 'audit'} ? 'on'">Audit log</a>
+                <a th:href="@{/admin(tab='chain')}" th:classappend="${tab == 'chain'} ? 'on'">CareChain</a>
+            </div>
+
+            <div class="card" data-rise th:if="${tab == 'staff'}">
+                <table class="t">
+                    <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Status</th></tr></thead>
+                    <tbody><tr th:each="u : ${staff}">
+                        <td><div class="row"><span class="av" style="width:34px;height:34px;font-size:12px" th:text="${u.initials}">AV</span><b th:text="${u.fullName}">Name</b></div></td>
+                        <td><span class="pill" th:classappend="${u.role.name() == 'NURSE'} ? 'p-teal' : (${u.role.name() == 'DOCTOR'} ? 'p-violet' : (${u.role.name() == 'ADMIN'} ? 'p-sky' : 'p-coral'))" th:text="${u.role.label}">Nurse</span></td>
+                        <td th:text="${u.email}">email</td><td th:text="${u.phone}">phone</td>
+                        <td><span class="pill" th:classappend="${u.active} ? 'p-green' : 'p-grey'" th:text="${u.active} ? 'Active' : 'Inactive'">Active</span></td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <div class="card" data-rise th:if="${tab == 'beds'}">
+                <table class="t">
+                    <thead><tr><th>Bed</th><th>Status</th><th>Patient</th><th>Nurse</th></tr></thead>
+                    <tbody><tr th:each="b : ${beds}">
+                        <td><b th:text="'Bed ' + ${b.bedNo()}">Bed 1</b></td>
+                        <td><span class="pill" th:classappend="${b.isEmpty()} ? 'p-grey' : 'p-teal'" th:text="${b.isEmpty()} ? 'Available' : 'Occupied'">Occupied</span></td>
+                        <td th:text="${b.isEmpty()} ? '-' : ${b.patient().name}">Name</td>
+                        <td th:text="${b.isEmpty() or b.patient().assignedNurse == null} ? '-' : ${b.patient().assignedNurse.fullName}">Nurse</td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <div class="card" data-rise th:if="${tab == 'audit'}">
+                <table class="t">
+                    <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr></thead>
+                    <tbody><tr th:each="a : ${audit}">
+                        <td th:text="${#temporals.format(a.createdAt, 'dd MMM HH:mm:ss')}">time</td>
+                        <td th:text="${a.userName}">user</td>
+                        <td><span class="pill p-grey" th:text="${a.action}">ACTION</span></td>
+                        <td th:text="${a.record}">record</td><td class="muted" th:text="${a.details}">details</td>
+                    </tr></tbody>
+                </table>
+            </div>
+
+            <th:block th:if="${tab == 'chain'}">
+                <div class="okbox mb" data-rise th:if="${check.intact()}"><span class="ms">verified</span>
+                    <div><b>Chain intact.</b> All <b th:text="${chainSize}">42</b> blocks link up, and every audit entry still matches the block that protects it.
+                        <div class="small" style="margin-top:4px" th:if="${head != null}">
+                            Latest block <b th:text="'#' + ${head.indexNo}">#42</b> · hash <code th:text="${head.hash}">hash</code></div>
+                        <div class="small muted" style="margin-top:4px">Write down or print the latest hash at the end of each day. If anyone later rewrites the whole chain, it will no longer end in this hash.</div></div></div>
+                <div class="note mb" data-rise th:unless="${check.intact()}"><span class="ms">gpp_maybe</span>
+                    <div><b>Chain broken at block <span th:text="'#' + ${check.brokenAt()}">#7</span>.</b>
+                        <span th:text="${check.reason()}">Block changed.</span>
+                        <div class="small" style="margin-top:4px">Something in the records was changed outside CareRelay. Tell the nursing superintendent and compare with the last printed hash.</div></div></div>
+                <div class="card" data-rise>
+                    <table class="t">
+                        <thead><tr><th>Block</th><th>Time</th><th>By</th><th>Action</th><th>Record</th><th>Previous hash</th><th>Hash</th></tr></thead>
+                        <tbody><tr th:each="b : ${blocks}">
+                            <td><b th:text="'#' + ${b.indexNo}">#1</b></td>
+                            <td class="small" th:text="${#strings.substring(b.stampedAt, 0, 19).replace('T', ' ')}">time</td>
+                            <td th:text="${b.actor}">user</td>
+                            <td><span class="pill" th:classappend="${b.action == 'HANDOFF_SEALED' or b.action == 'HANDOFF_RECEIVED'} ? 'p-teal' : 'p-grey'" th:text="${b.action}">ACTION</span></td>
+                            <td th:text="${b.recordRef}">record</td>
+                            <td><code class="small muted" th:text="${b.shortPrev}">prev</code></td>
+                            <td><code class="small" th:text="${b.shortHash}">hash</code></td>
+                        </tr></tbody>
+                    </table>
+                </div>
+            </th:block>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/motion.js}"></script>
+</body>
+</html>
