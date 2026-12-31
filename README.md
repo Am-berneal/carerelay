@@ -1,15 +1,7 @@
 <a id="top"></a>
 
 <p align="center">
-  <img src="backend/src/main/resources/static/images/logo-full.png" alt="CareRelay logo" width="320">
-</p>
-
-<h1 align="center">CareRelay</h1>
-
-<p align="center">
-  <b>Every shift, every patient, safely handed over.</b><br>
-  A nurse shift handoff and patient care system for hospital wards, built fully in Java.<br>
-  It scores every set of vitals, tracks every dose and turns every shift change into a handoff the next nurse must accept.
+  <img src="docs/banner.png" alt="CareRelay: every shift, every patient, safely handed over. NEWS2 vitals scoring, SBAR handoff the next nurse must accept, sealed on CareChain." width="100%">
 </p>
 
 <p align="center">
